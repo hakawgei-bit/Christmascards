@@ -252,6 +252,15 @@
       z-index: 40;
     }
 
+    .mobile-preview-drag-handle {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .mobile-preview-drag-handle:active {
+      cursor: grabbing;
+    }
+
     .mobile-preview-thumb {
       position: relative;
       width: 88px;
@@ -871,7 +880,12 @@
   </main>
 
   <div id="mobile-preview-dock" class="mobile-preview-dock no-print hidden rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-2xl lg:hidden" aria-label="Floating live card preview">
-    <p class="mb-1 text-center text-[9px] font-bold uppercase tracking-wider text-pine">Live preview</p>
+    <button type="button" id="mobile-preview-drag-handle" class="mobile-preview-drag-handle mb-1 flex w-full items-center justify-center gap-1 rounded-lg py-1 text-[9px] font-bold uppercase tracking-wider text-pine focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-pine" aria-label="Drag to move the live preview, or use arrow keys" title="Drag to move, or use arrow keys">
+      <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18-3 3m3-3 3 3m-3 15-3-3m3 3 3-3M3 12h18m-18 0 3-3m-3 3 3 3m15-3-3-3m3 3-3 3" />
+      </svg>
+      <span>Move preview</span>
+    </button>
     <div id="mobile-preview-thumb" class="mobile-preview-thumb rounded-xl border border-[#E5D9C8] bg-ivory shadow-sm">
       <div id="mobile-preview-mini-card"></div>
       <button type="button" id="mobile-preview-open" class="absolute inset-0 flex items-end justify-end p-1.5" aria-label="Open larger live card preview" aria-expanded="false">
@@ -1195,6 +1209,7 @@
       const frameBtns = document.querySelectorAll('[data-frame]');
       const toastContainer = document.getElementById('toast-container');
       const mobilePreviewDock = document.getElementById('mobile-preview-dock');
+      const mobilePreviewDragHandle = document.getElementById('mobile-preview-drag-handle');
       const mobilePreviewThumb = document.getElementById('mobile-preview-thumb');
       const mobilePreviewMiniCard = document.getElementById('mobile-preview-mini-card');
       const mobilePreviewOpenBtn = document.getElementById('mobile-preview-open');
@@ -1203,6 +1218,8 @@
       const mobilePreviewCloseBtn = document.getElementById('mobile-preview-close');
       let mainCardVisible = true;
       let previousBodyOverflow = '';
+      let mobilePreviewDragPointerId = null;
+      let mobilePreviewDragOffset = { x: 0, y: 0 };
 
       // Utility: Safe HTML escaping
       function escapeHtml(str) {
@@ -1847,6 +1864,60 @@
         mobilePreviewDock.classList.toggle('hidden', !isMobile || mainCardVisible || dialogOpen);
       }
 
+      function moveMobilePreviewTo(left, top) {
+        const margin = 8;
+        const bounds = mobilePreviewDock.getBoundingClientRect();
+        const maxLeft = Math.max(margin, window.innerWidth - bounds.width - margin);
+        const maxTop = Math.max(margin, window.innerHeight - bounds.height - margin);
+        mobilePreviewDock.style.left = `${Math.min(Math.max(margin, left), maxLeft)}px`;
+        mobilePreviewDock.style.top = `${Math.min(Math.max(margin, top), maxTop)}px`;
+        mobilePreviewDock.style.right = 'auto';
+        mobilePreviewDock.style.bottom = 'auto';
+      }
+
+      function handleMobilePreviewPointerDown(event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const bounds = mobilePreviewDock.getBoundingClientRect();
+        mobilePreviewDragPointerId = event.pointerId;
+        mobilePreviewDragOffset = {
+          x: event.clientX - bounds.left,
+          y: event.clientY - bounds.top
+        };
+        mobilePreviewDragHandle.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+
+      function handleMobilePreviewPointerMove(event) {
+        if (event.pointerId !== mobilePreviewDragPointerId) return;
+        moveMobilePreviewTo(
+          event.clientX - mobilePreviewDragOffset.x,
+          event.clientY - mobilePreviewDragOffset.y
+        );
+      }
+
+      function handleMobilePreviewPointerUp(event) {
+        if (event.pointerId !== mobilePreviewDragPointerId) return;
+        mobilePreviewDragPointerId = null;
+      }
+
+      function handleMobilePreviewArrowKeys(event) {
+        const keyOffsets = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0]
+        };
+        const offset = keyOffsets[event.key];
+        if (!offset) return;
+        event.preventDefault();
+        const bounds = mobilePreviewDock.getBoundingClientRect();
+        const distance = event.shiftKey ? 48 : 24;
+        moveMobilePreviewTo(
+          bounds.left + offset[0] * distance,
+          bounds.top + offset[1] * distance
+        );
+      }
+
       function initializeMobilePreviewVisibility() {
         if ('IntersectionObserver' in window) {
           const observer = new IntersectionObserver((entries) => {
@@ -1863,7 +1934,13 @@
           window.addEventListener('scroll', checkVisibility, { passive: true });
           checkVisibility();
         }
-        window.addEventListener('resize', syncMobilePreviewVisibility);
+        window.addEventListener('resize', () => {
+          syncMobilePreviewVisibility();
+          if (mobilePreviewDock.style.left && mobilePreviewDock.style.top) {
+            const bounds = mobilePreviewDock.getBoundingClientRect();
+            moveMobilePreviewTo(bounds.left, bounds.top);
+          }
+        });
       }
 
       function openMobileCardPreview() {
@@ -2217,6 +2294,11 @@
       });
 
       printCardBtn.addEventListener('click', () => window.print());
+      mobilePreviewDragHandle.addEventListener('pointerdown', handleMobilePreviewPointerDown);
+      mobilePreviewDragHandle.addEventListener('pointermove', handleMobilePreviewPointerMove);
+      mobilePreviewDragHandle.addEventListener('pointerup', handleMobilePreviewPointerUp);
+      mobilePreviewDragHandle.addEventListener('pointercancel', handleMobilePreviewPointerUp);
+      mobilePreviewDragHandle.addEventListener('keydown', handleMobilePreviewArrowKeys);
       mobilePreviewOpenBtn.addEventListener('click', openMobileCardPreview);
       mobilePreviewCloseBtn.addEventListener('click', closeMobileCardPreview);
       mobilePreviewDialog.addEventListener('click', (e) => {
