@@ -798,6 +798,15 @@
             </div>
 
             <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-xs font-semibold text-ink/75">Ready-to-use Christmas Pictures</h3>
+                <span class="text-[10px] font-semibold text-ink/45 uppercase tracking-wider">Original Art</span>
+              </div>
+              <p class="text-[11px] text-ink/55 mb-2">Choose a cute Christmas character or use your own photo.</p>
+              <div id="ready-photo-gallery" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Ready-to-use Christmas pictures"></div>
+            </div>
+
+            <div>
               <p class="text-xs font-semibold text-ink/75 mb-2">Photo Layout</p>
               <p class="text-[11px] text-ink/55 mb-2">Full Page uses your photo as the background; the other layouts place it in the center.</p>
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label="Photo frame shape">
@@ -893,6 +902,153 @@
         }
       };
 
+      function createHolidayPicture(colorTop, colorBottom, artwork) {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" width="180" height="225" viewBox="0 0 180 225">
+            <defs>
+              <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="${colorTop}" />
+                <stop offset="1" stop-color="${colorBottom}" />
+              </linearGradient>
+            </defs>
+            <rect width="180" height="225" rx="18" fill="url(#winter-sky)" />
+            <circle cx="27" cy="33" r="15" fill="#FFFFFF" opacity=".14" />
+            <circle cx="151" cy="57" r="23" fill="#FFFFFF" opacity=".12" />
+            <path d="M0 177Q34 156 72 177T145 175T220 176V240H0Z" fill="#FFFFFF" opacity=".82" />
+            <path d="M0 195Q42 178 82 195T164 194T220 190V240H0Z" fill="#FFFFFF" opacity=".7" />
+            <g fill="#FFFFFF" opacity=".9">
+              <circle cx="34" cy="75" r="2" /><circle cx="145" cy="102" r="2.5" />
+              <circle cx="48" cy="128" r="1.8" /><circle cx="128" cy="38" r="1.8" />
+              <circle cx="91" cy="47" r="2" /><circle cx="20" cy="143" r="1.5" />
+            </g>
+            ${artwork}
+            <path d="M18 207H162" stroke="#FFFFFF" stroke-width="1" opacity=".55" />
+            <text x="90" y="219" text-anchor="middle" fill="#FFFFFF" font-family="Georgia,serif" font-size="8" letter-spacing="2">MERRY &amp; BRIGHT</text>
+          </svg>
+        `;
+      }
+
+      const READY_PHOTOS = [
+        {
+          id: 'santa',
+          title: 'Jolly Santa',
+          svg: createHolidayPicture('#A7243B', '#641B32', `
+            <path d="M36 164Q42 132 90 132Q138 132 144 164V185H36Z" fill="#B8233B" />
+            <path d="M70 154L90 169L110 154L116 185H64Z" fill="#FFF6E8" />
+            <circle cx="90" cy="94" r="37" fill="#F3B990" />
+            <path d="M54 82Q61 46 92 48Q119 49 129 78Q99 70 54 88Z" fill="#C51F37" />
+            <path d="M54 83Q89 71 129 79L126 91Q90 82 56 94Z" fill="#FFF8EC" />
+            <circle cx="124" cy="53" r="9" fill="#FFF8EC" />
+            <path d="M55 100Q57 137 90 143Q123 137 125 100Q112 110 90 108Q68 110 55 100Z" fill="#FFF8EC" />
+            <circle cx="77" cy="91" r="3" fill="#53352D" /><circle cx="103" cy="91" r="3" fill="#53352D" />
+            <ellipse cx="90" cy="103" rx="5" ry="4" fill="#E28A79" />
+            <path d="M80 114Q90 121 100 114" fill="none" stroke="#8E4B42" stroke-width="2" stroke-linecap="round" />
+          `)
+        },
+        {
+          id: 'elf',
+          title: 'Merry Elf',
+          svg: createHolidayPicture('#2D8B70', '#164B4B', `
+            <path d="M36 164Q42 132 90 132Q138 132 144 164V185H36Z" fill="#17785F" />
+            <path d="M48 77L23 62Q20 88 55 97M132 77L157 62Q160 88 125 97" fill="#F2B883" />
+            <circle cx="90" cy="95" r="34" fill="#F3BC91" />
+            <path d="M52 77Q65 40 105 53L139 82Q113 72 86 82Q65 89 52 77Z" fill="#16765D" />
+            <path d="M59 77Q96 67 132 82L128 91Q92 82 58 89Z" fill="#F4D887" />
+            <circle cx="131" cy="80" r="7" fill="#C82F43" />
+            <circle cx="77" cy="94" r="3" fill="#4B392F" /><circle cx="102" cy="94" r="3" fill="#4B392F" />
+            <path d="M82 111Q90 117 98 111" fill="none" stroke="#A94F48" stroke-width="2" stroke-linecap="round" />
+            <path d="M73 144L90 158L107 144" fill="none" stroke="#F4D887" stroke-width="5" />
+            <circle cx="90" cy="159" r="5" fill="#D33C4C" />
+          `)
+        },
+        {
+          id: 'snowman',
+          title: 'Snowman Friend',
+          svg: createHolidayPicture('#7EC5D5', '#4086A4', `
+            <circle cx="90" cy="139" r="42" fill="#FFFDF8" stroke="#D8E9EF" stroke-width="2" />
+            <circle cx="90" cy="81" r="29" fill="#FFFDF8" stroke="#D8E9EF" stroke-width="2" />
+            <path d="M62 65H118L112 55H68Z" fill="#253850" />
+            <path d="M72 54V38H108V54Z" fill="#253850" />
+            <circle cx="80" cy="79" r="2.8" fill="#253850" /><circle cx="100" cy="79" r="2.8" fill="#253850" />
+            <path d="M90 84L111 90L90 95Z" fill="#EF8D35" />
+            <path d="M74 104Q90 115 106 104" fill="none" stroke="#B73A44" stroke-width="7" stroke-linecap="round" />
+            <circle cx="90" cy="129" r="3.5" fill="#34495E" /><circle cx="90" cy="143" r="3.5" fill="#34495E" />
+            <circle cx="90" cy="157" r="3.5" fill="#34495E" />
+            <path d="M47 125L68 136M133 125L112 136" stroke="#80583C" stroke-width="4" stroke-linecap="round" />
+          `)
+        },
+        {
+          id: 'reindeer',
+          title: 'Rudy the Reindeer',
+          svg: createHolidayPicture('#D99B67', '#854A43', `
+            <path d="M61 75Q42 54 48 36Q62 44 69 63M119 75Q138 54 132 36Q118 44 111 63" fill="none" stroke="#75452F" stroke-width="7" stroke-linecap="round" />
+            <path d="M53 51L39 45M58 60L43 62M127 51L141 45M122 60L137 62" stroke="#75452F" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="90" cy="105" rx="42" ry="45" fill="#A9653F" />
+            <ellipse cx="59" cy="94" rx="12" ry="20" fill="#A9653F" transform="rotate(-35 59 94)" />
+            <ellipse cx="121" cy="94" rx="12" ry="20" fill="#A9653F" transform="rotate(35 121 94)" />
+            <ellipse cx="90" cy="119" rx="23" ry="19" fill="#F3D0A7" />
+            <circle cx="76" cy="97" r="3" fill="#3D2B26" /><circle cx="104" cy="97" r="3" fill="#3D2B26" />
+            <circle cx="90" cy="115" r="8" fill="#D83145" />
+            <path d="M48 145Q90 160 132 145L124 169Q90 182 56 169Z" fill="#2B806A" />
+            <circle cx="110" cy="158" r="5" fill="#F1D58B" />
+          `)
+        },
+        {
+          id: 'penguin',
+          title: 'Penguin Pal',
+          svg: createHolidayPicture('#79B6D7', '#445C9A', `
+            <ellipse cx="90" cy="121" rx="42" ry="52" fill="#26364D" />
+            <ellipse cx="90" cy="130" rx="28" ry="38" fill="#FFFDF7" />
+            <circle cx="90" cy="77" r="30" fill="#26364D" />
+            <ellipse cx="90" cy="88" rx="21" ry="19" fill="#FFFDF7" />
+            <circle cx="81" cy="76" r="3" fill="#26364D" /><circle cx="99" cy="76" r="3" fill="#26364D" />
+            <path d="M83 88L97 88L90 97Z" fill="#F0A43A" />
+            <path d="M56 112Q90 126 124 112L120 128Q90 141 60 128Z" fill="#C93A50" />
+            <path d="M75 162L68 173H87L90 162M105 162L112 173H93L90 162" fill="#F0A43A" />
+            <circle cx="90" cy="126" r="3" fill="#E9B84F" /><circle cx="90" cy="141" r="3" fill="#E9B84F" />
+          `)
+        },
+        {
+          id: 'gingerbread',
+          title: 'Gingerbread Pal',
+          svg: createHolidayPicture('#D79A62', '#87543E', `
+            <path d="M90 67C77 67 68 77 68 89C68 97 72 103 78 106L57 125Q50 132 57 139Q64 146 71 139L78 132V166Q78 177 89 177Q100 177 100 166V145L110 166Q115 176 125 171Q135 166 130 156L111 119Q127 112 127 92Q127 74 109 69Q100 66 90 67Z" fill="#A75C36" stroke="#80412B" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="82" cy="91" r="3" fill="#FFF8E8" /><circle cx="103" cy="91" r="3" fill="#FFF8E8" />
+            <path d="M84 104Q93 111 102 104" fill="none" stroke="#FFF8E8" stroke-width="3" stroke-linecap="round" />
+            <path d="M78 120Q90 127 103 120M80 145Q90 151 100 145" fill="none" stroke="#FFF8E8" stroke-width="3" stroke-linecap="round" />
+            <circle cx="91" cy="122" r="4" fill="#D8454B" /><circle cx="91" cy="138" r="4" fill="#F4D66E" />
+          `)
+        },
+        {
+          id: 'tree',
+          title: 'Twinkle Tree',
+          svg: createHolidayPicture('#395E73', '#1C394A', `
+            <path d="M90 46L55 91H70L42 122H66L35 155H145L114 122H138L110 91H125Z" fill="#1D785A" stroke="#F1D27A" stroke-width="2" stroke-linejoin="round" />
+            <rect x="81" y="155" width="18" height="24" rx="3" fill="#8C593B" />
+            <path d="M90 36L94 45L104 47L96 53L98 63L90 57L82 63L84 53L76 47L86 45Z" fill="#F4D77A" />
+            <circle cx="77" cy="101" r="5" fill="#E84A5B" /><circle cx="101" cy="112" r="5" fill="#F1D27A" />
+            <circle cx="77" cy="137" r="5" fill="#F1D27A" /><circle cx="108" cy="139" r="5" fill="#E84A5B" />
+            <path d="M64 122H116" stroke="#F1D27A" stroke-width="2" stroke-dasharray="3 4" />
+          `)
+        },
+        {
+          id: 'polar-bear',
+          title: 'Polar Bear Hug',
+          svg: createHolidayPicture('#B8E1E9', '#669DAF', `
+            <circle cx="66" cy="78" r="12" fill="#FFFDF8" /><circle cx="114" cy="78" r="12" fill="#FFFDF8" />
+            <circle cx="66" cy="78" r="5" fill="#E9B6B1" /><circle cx="114" cy="78" r="5" fill="#E9B6B1" />
+            <ellipse cx="90" cy="126" rx="42" ry="48" fill="#FFFDF8" />
+            <circle cx="90" cy="91" r="34" fill="#FFFDF8" />
+            <circle cx="78" cy="89" r="3" fill="#34424D" /><circle cx="102" cy="89" r="3" fill="#34424D" />
+            <ellipse cx="90" cy="101" rx="6" ry="4.5" fill="#34424D" />
+            <path d="M83 111Q90 117 97 111" fill="none" stroke="#A86462" stroke-width="2" stroke-linecap="round" />
+            <path d="M50 131Q90 145 130 131L124 149Q90 162 56 149Z" fill="#D65358" />
+            <path d="M102 145L111 174L127 169L119 141" fill="#D65358" />
+            <circle cx="90" cy="135" r="4" fill="#E9B84F" />
+          `)
+        }
+      ];
+
       // Default Sample Card State
       const SAMPLE_STATE = {
         theme: 'holly',
@@ -906,6 +1062,7 @@
         bibleText: BIBLE_PRESETS.luke2_11.text,
         bibleRef: BIBLE_PRESETS.luke2_11.ref,
         photo: '',
+        photoPreset: '',
         frame: 'full'            // 'full' | 'arch' | 'circle' | 'polaroid' | 'rounded'
       };
 
@@ -959,6 +1116,7 @@
       const photoThumb = document.getElementById('photo-thumb');
       const photoIcon = document.getElementById('photo-icon');
       const removePhotoBtn = document.getElementById('remove-photo-btn');
+      const readyPhotoGallery = document.getElementById('ready-photo-gallery');
       const frameBtns = document.querySelectorAll('[data-frame]');
       const toastContainer = document.getElementById('toast-container');
 
@@ -970,6 +1128,19 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function holidayArtDataUrl(svg) {
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      }
+
+      function renderReadyPhotoGallery() {
+        readyPhotoGallery.innerHTML = READY_PHOTOS.map((photo) => `
+          <button type="button" data-ready-photo="${photo.id}" aria-pressed="false" class="ready-photo-btn rounded-xl border-2 border-[#E5D9C8] bg-white p-1.5 text-left text-xs font-semibold text-ink/80 hover:border-pine transition">
+            <img src="${holidayArtDataUrl(photo.svg)}" alt="" class="w-full aspect-[4/5] object-cover rounded-lg bg-ivory" />
+            <span class="block mt-1.5 px-0.5 truncate">${escapeHtml(photo.title)}</span>
+          </button>
+        `).join('');
       }
 
       // Utility: Toast notification
@@ -1593,6 +1764,15 @@
           removePhotoBtn.classList.add('hidden');
         }
 
+        readyPhotoGallery.querySelectorAll('[data-ready-photo]').forEach((btn) => {
+          const active = btn.getAttribute('data-ready-photo') === state.photoPreset;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('border-pine', active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-pine/30', active);
+          btn.classList.toggle('border-[#E5D9C8]', !active);
+        });
+
         themeBtns.forEach((btn) => {
           const active = btn.getAttribute('data-theme') === state.theme;
           btn.classList.toggle('border-crimson', active);
@@ -1650,6 +1830,7 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           state.photo = e.target.result;
+          state.photoPreset = '';
           setActiveTab('design');
           syncInputsFromState();
           renderCard();
@@ -1773,6 +1954,23 @@
       });
 
       // Photo Upload & Frame
+      readyPhotoGallery.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-ready-photo]');
+        if (!button) return;
+        const preset = READY_PHOTOS.find((photo) => photo.id === button.getAttribute('data-ready-photo'));
+        if (!preset) {
+          showToast('Could not load that Christmas picture. Please try another.', 'error');
+          return;
+        }
+        state.photo = holidayArtDataUrl(preset.svg);
+        state.photoPreset = preset.id;
+        state.frame = 'rounded';
+        setActiveTab('design');
+        syncInputsFromState();
+        renderCard();
+        showToast(`${preset.title} added. Customize its theme in Design.`);
+      });
+
       photoDropzone.addEventListener('click', () => photoInput.click());
       photoDropzone.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); photoInput.click(); }
@@ -1793,6 +1991,7 @@
 
       removePhotoBtn.addEventListener('click', () => {
         state.photo = '';
+        state.photoPreset = '';
         syncInputsFromState();
         renderCard();
         showToast('Photo removed');
@@ -1822,6 +2021,7 @@
         state.bibleText = '';
         state.bibleRef = '';
         state.photo = '';
+        state.photoPreset = '';
         syncInputsFromState();
         renderCard();
         showToast('Card fields cleared');
@@ -1871,6 +2071,7 @@
       printCardBtn.addEventListener('click', () => window.print());
 
       // Initialize
+      renderReadyPhotoGallery();
       initSnow();
       syncInputsFromState();
       renderCard();
