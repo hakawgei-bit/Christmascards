@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MerryCard — Christmas Wish Card Generator</title>
+
+  <!-- Google Fonts: Playfair Display (Editorial Serif), Great Vibes (Festive Script), Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            ivory: '#FAF7F2',
+            parchment: '#F3ECE1',
+            pine: '#1B3B2B',
+            'pine-dark': '#12291E',
+            crimson: '#7A1C24',
+            gold: '#C9A24B',
+            ink: '#1F2421',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- html2canvas for high-resolution 2x PNG export & mobile sharing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    :root {
+      --bg-studio: #FAF6F0;
+      --border-warm: #E5D9C8;
+    }
+
+    body {
+      background-color: var(--bg-studio);
+      background-image: radial-gradient(rgba(122, 28, 36, 0.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #1F2421;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       SUBTLE FALLING SNOW ANIMATION
+       ========================================= */
+    #snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+      transition: opacity 0.4s ease;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(210,224,238,0.5) 100%);
+      box-shadow: 0 0 6px rgba(180, 198, 218, 0.45);
+      animation-name: snowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes snowfall {
+      0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.75; }
+      100% { transform: translate3d(var(--drift, 24px), 105vh, 0); opacity: 0; }
+    }
+
+    /* =========================================
+       CARD ASPECT RATIOS & 5 CHRISTMAS THEMES
+       ========================================= */
+    .card-aspect-portrait {
+      aspect-ratio: 4 / 5;
+      max-width: 440px;
+    }
+
+    .card-aspect-postcard {
+      aspect-ratio: 3 / 2;
+      max-width: 580px;
+    }
+
+    /* Theme 1: Classic Holly (Crimson Red, Pine Green, Gold, Snow-Cream Inner) */
+    .theme-holly {
+      background: linear-gradient(155deg, #8B1526 0%, #630C19 60%, #450710 100%);
+      color: #1F2421;
+    }
+
+    /* Theme 2: Pine & Crimson (Evergreen, Berry Red, Antique Gold) */
+    .theme-pine {
+      background: radial-gradient(circle at 50% 0%, #1E4D36 0%, #123222 60%, #0A2015 100%);
+      color: #FDF8EE;
+    }
+
+    /* Theme 3: Star of Bethlehem (Midnight Royal Blue, Glowing Gold Starlight) */
+    .theme-bethlehem {
+      background: radial-gradient(circle at 50% 15%, #19376D 0%, #0D2149 55%, #07122B 100%);
+      color: #F8F4EC;
+    }
+
+    /* Theme 4: Candlelight Gold (Warm Cream Parchment, Burgundy, Forest Green, Gold) */
+    .theme-candlelight {
+      background: linear-gradient(160deg, #FDF8EE 0%, #F4E8D1 100%);
+      color: #3D1A1E;
+    }
+
+    /* Theme 5: Winter Berry (Frosted Snow-Blue & Crisp White, Scarlet & Holly Green) */
+    .theme-winterberry {
+      background: linear-gradient(155deg, #F4F9FD 0%, #E1EFFA 55%, #D3E6F6 100%);
+      color: #16302B;
+    }
+
+    /* Elegant premium card details */
+    .card-inner-frame {
+      isolation: isolate;
+    }
+
+    .card-inner-frame::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid currentColor;
+      border-radius: 7px;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-inner-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.55) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 88% 22%, rgba(255,255,255,0.38) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 18% 82%, rgba(255,255,255,0.32) 0 1px, transparent 1.5px);
+      background-size: 32px 32px, 27px 27px, 38px 38px;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-inner-frame > * {
+      z-index: 10;
+    }
+
+    .card-flourish {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 150px;
+      margin: 3px auto 0;
+      opacity: 0.72;
+    }
+
+    .card-flourish::before,
+    .card-flourish::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, currentColor);
+    }
+
+    .card-flourish::after {
+      background: linear-gradient(90deg, currentColor, transparent);
+    }
+
+    .card-flourish span {
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    .photo-full-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .photo-full-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(12, 18, 15, 0.38) 0%, rgba(12, 18, 15, 0.08) 32%, rgba(12, 18, 15, 0.12) 53%, rgba(12, 18, 15, 0.7) 100%),
+        radial-gradient(ellipse at center, transparent 38%, rgba(7, 12, 10, 0.34) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .photo-copy-shadow {
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72), 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .photo-glass-panel {
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      background: rgba(15, 24, 20, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+
+    .photo-bible-glass {
+      background: rgba(15, 24, 20, 0.4);
+      border-color: rgba(240, 210, 122, 0.58);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.12), inset 0 1px rgba(255, 255, 255, 0.1);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+
+    .photo-gold-flourish {
+      color: #F4D882;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Photo Frame Shapes */
+    .frame-arch { border-radius: 9999px 9999px 14px 14px; }
+    .frame-circle { border-radius: 9999px; }
+    .frame-rounded { border-radius: 16px; }
+    .frame-polaroid {
+      border-radius: 4px;
+      background: #FFFFFF;
+      padding: 5px 5px 16px 5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Dropzone active highlight */
+    .dropzone-active {
+      border-color: #1B3B2B !important;
+      background-color: rgba(27, 59, 43, 0.06) !important;
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter { animation: toastIn 0.25s ease forwards; }
+
+    /* =========================================
+       PRINT STYLES (@media print)
+       ========================================= */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print,
+      #snow-layer,
+      #toast-container {
+        display: none !important;
+      }
+
+      #print-wrapper {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 100vh !important;
+        width: 100% !important;
+        padding: 16px !important;
+        margin: 0 !important;
+      }
+
+      #christmas-card {
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 540px !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-crimson/15 selection:text-crimson">
+
+  <!-- Optional Subtle Falling Snow Layer -->
+  <div id="snow-layer" aria-hidden="true"></div>
+
+  <!-- Festive Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-gradient-to-r from-[#5E0E1A] via-[#7A1624] to-[#173A2A] text-ivory shadow-md border-b border-[#C9A24B]/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/10 border border-[#E8C975]/50 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-[#F0D27A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-serif font-bold text-lg sm:text-xl tracking-tight text-white block leading-none">
+            MerryCard<span class="text-[#F0D27A]">.</span>
+          </span>
+          <span class="text-[11px] text-white/75 font-medium hidden sm:block">Christmas Wish &amp; Scripture Studio</span>
+        </div>
+      </div>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="toggle-snow-btn"
+          aria-pressed="true"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition"
+          title="Toggle falling snow"
+        >
+          <span aria-hidden="true">❄️</span>
+          <span id="snow-label">Snow: On</span>
+        </button>
+
+        <div class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/20 border border-[#E8C975]/30 text-[#F6E2A8] text-xs font-semibold">
+          <span aria-hidden="true">🔒</span>
+          <span>Private &amp; On-Device</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Studio Workspace -->
+  <main class="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-start">
+
+      <!-- LIVE CARD PREVIEW & EXPORT (Top on Mobile, Sticky Right on Desktop) -->
+      <section class="order-1 lg:order-2 lg:col-span-6 lg:sticky lg:top-20 space-y-3.5">
+        <!-- Preview Toolbar -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-[#E5D9C8] p-2 shadow-xs">
+          <div class="inline-flex items-center p-1 rounded-xl bg-ivory border border-[#E5D9C8]" role="radiogroup" aria-label="Card aspect ratio">
+            <button type="button" id="ratio-portrait-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-ink shadow-xs transition">
+              Portrait 4:5
+            </button>
+            <button type="button" id="ratio-postcard-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-ink/60 hover:text-ink transition">
+              Postcard 3:2
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="load-sample-btn" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-parchment border border-[#E5D9C8] text-xs font-semibold text-ink transition">
+              Sample Card
+            </button>
+            <button type="button" id="reset-card-btn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-crimson/10 border border-[#E5D9C8] text-xs font-semibold text-crimson transition">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- The Live Christmas Card Container -->
+        <div id="print-wrapper" class="flex justify-center py-0.5">
+          <div
+            id="christmas-card"
+            class="theme-holly card-aspect-portrait relative w-full rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 flex flex-col justify-between"
+          ></div>
+        </div>
+
+        <!-- Export & Share Bar -->
+        <div class="no-print bg-white rounded-2xl border border-[#E5D9C8] p-3 sm:p-4 shadow-xs space-y-2">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="download-png-btn"
+              class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-pine hover:bg-pine-dark text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.99] disabled:opacity-60"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span id="download-btn-text">Download PNG</span>
+            </button>
+
+            <button
+              type="button"
+              id="share-card-btn"
+              class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-crimson hover:bg-[#5E121B] text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-[0.99] disabled:opacity-60"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+              </svg>
+              <span id="share-btn-text">Share Card</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="print-card-btn"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ivory hover:bg-parchment border border-[#E5D9C8] text-ink text-xs sm:text-sm font-semibold transition"
+          >
+            <svg class="w-4 h-4 text-ink/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+            </svg>
+            Print Card
+          </button>
+        </div>
+      </section>
+
+      <!-- TABBED MOBILE-FIRST CUSTOMIZER CONTROLS (Left on Desktop, Below Preview on Mobile) -->
+      <section class="no-print order-2 lg:order-1 lg:col-span-6 space-y-4">
+        <!-- Mobile-Friendly Tab Bar -->
+        <div class="bg-white rounded-2xl border border-[#E5D9C8] p-1.5 shadow-xs grid grid-cols-3 gap-1.5" role="tablist" aria-label="Card editor sections">
+          <button type="button" data-tab="design" role="tab" aria-selected="true" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-crimson text-white shadow-xs transition">
+            🎨 Design
+          </button>
+          <button type="button" data-tab="message" role="tab" aria-selected="false" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-ink/70 hover:bg-ivory transition">
+            ✝️ Wish &amp; Bible
+          </button>
+          <button type="button" data-tab="photo" role="tab" aria-selected="false" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-ink/70 hover:bg-ivory transition">
+            📷 Photo
+          </button>
+        </div>
+
+        <!-- TAB 1: DESIGN & GRAPHICS -->
+        <div id="tab-panel-design" class="space-y-4">
+          <!-- 5 Rich Christmas Color Themes -->
+          <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="font-serif text-lg font-semibold text-ink">Christmas Color Theme</h2>
+              <span class="text-[11px] font-semibold text-ink/50 uppercase tracking-wider">5 Themes</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Christmas color theme">
+              <button type="button" data-theme="holly" class="theme-btn text-left p-3 rounded-2xl border-2 border-crimson bg-crimson/[0.04] transition">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#8B1526] to-[#450710] border-2 border-[#E8C975] shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">Classic Holly</p>
+                    <p class="text-[10px] text-ink/55 truncate">Red, pine &amp; cream</p>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" data-theme="pine" class="theme-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#1E4D36] to-[#0A2015] border-2 border-[#C9A24B] shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">Pine &amp; Crimson</p>
+                    <p class="text-[10px] text-ink/55 truncate">Evergreen &amp; gold</p>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" data-theme="bethlehem" class="theme-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#19376D] to-[#07122B] border-2 border-[#F0D27A] shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">Star of Bethlehem</p>
+                    <p class="text-[10px] text-ink/55 truncate">Royal blue &amp; gold</p>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" data-theme="candlelight" class="theme-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-[#FBF5E9] border-2 border-[#7A1C24] shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">Candlelight Gold</p>
+                    <p class="text-[10px] text-ink/55 truncate">Warm parchment</p>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" data-theme="winterberry" class="theme-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition col-span-2 sm:col-span-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-[#E1EFFA] border-2 border-[#B91C1C] shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-ink truncate">Winter Berry</p>
+                    <p class="text-[10px] text-ink/55 truncate">Frosted snow blue</p>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Selectable Inline SVG Christmas Graphics -->
+          <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="font-serif text-lg font-semibold text-ink">Christmas Graphic Motif</h2>
+              <span class="text-[11px] font-semibold text-ink/50 uppercase tracking-wider">5 Graphics</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Christmas graphic motif">
+              <button type="button" data-graphic="holly" class="graphic-btn text-left p-3 rounded-2xl border-2 border-pine bg-pine/[0.05] transition">
+                <p class="text-xs font-bold text-ink">🌿 Holly &amp; Berries</p>
+                <p class="text-[10px] text-ink/55 mt-0.5">Garland &amp; pine sprigs</p>
+              </button>
+
+              <button type="button" data-graphic="star" class="graphic-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition">
+                <p class="text-xs font-bold text-ink">✨ Star of Bethlehem</p>
+                <p class="text-[10px] text-ink/55 mt-0.5">Radiant golden star</p>
+              </button>
+
+              <button type="button" data-graphic="tree" class="graphic-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition">
+                <p class="text-xs font-bold text-ink">🎄 Christmas Tree</p>
+                <p class="text-[10px] text-ink/55 mt-0.5">Decorated evergreen</p>
+              </button>
+
+              <button type="button" data-graphic="ornaments" class="graphic-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition">
+                <p class="text-xs font-bold text-ink">🔔 Ornaments &amp; Bells</p>
+                <p class="text-[10px] text-ink/55 mt-0.5">Hanging festive baubles</p>
+              </button>
+
+              <button type="button" data-graphic="snowflakes" class="graphic-btn text-left p-3 rounded-2xl border-2 border-[#E5D9C8] bg-white hover:border-ink/30 transition col-span-2 sm:col-span-1">
+                <p class="text-xs font-bold text-ink">❄️ Snowflakes &amp; Pine</p>
+                <p class="text-[10px] text-ink/55 mt-0.5">Delicate winter frost</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MESSAGE & BIBLE VERSE -->
+        <div id="tab-panel-message" class="hidden space-y-4">
+          <!-- Dedicated Bible Verse Section -->
+          <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-serif text-lg font-semibold text-ink">Bible Verse</h2>
+                <p class="text-[11px] text-ink/55">Add a Christmas scripture directly on the card</p>
+              </div>
+              <!-- Show/Hide Toggle Switch -->
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <span class="text-xs font-semibold text-ink/75" id="bible-toggle-label">Show</span>
+                <input type="checkbox" id="bible-toggle" checked class="sr-only peer" />
+                <div class="w-10 h-6 bg-[#E5D9C8] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-pine"></div>
+              </label>
+            </div>
+
+            <div id="bible-fields-wrap" class="space-y-3 transition-opacity">
+              <!-- 6 One-Tap Christmas Bible Verse Preset Chips -->
+              <div>
+                <p class="text-[11px] font-semibold text-ink/55 mb-1.5">One-tap Christmas Scriptures:</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-verse-preset="luke2_11" class="px-2.5 py-1.5 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-bold text-pine transition">Luke 2:11</button>
+                  <button type="button" data-verse-preset="isaiah9_6" class="px-2.5 py-1.5 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-bold text-pine transition">Isaiah 9:6</button>
+                  <button type="button" data-verse-preset="luke2_14" class="px-2.5 py-1.5 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-bold text-pine transition">Luke 2:14</button>
+                  <button type="button" data-verse-preset="john1_14" class="px-2.5 py-1.5 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-bold text-pine transition">John 1:14</button>
+                  <button type="button" data-verse-preset="matt1_23" class="px-2.5 py-1.5 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-bold text-pine transition">Matthew 1:23</button>
+                  <button type="button" data-verse-preset="james1_17" class="px-2.5 py-1.5 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-bold text-pine transition">James 1:17</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="bible-text-input" class="block text-xs font-semibold text-ink/80 mb-1">Verse Text</label>
+                <textarea
+                  id="bible-text-input"
+                  rows="2"
+                  maxlength="200"
+                  placeholder="Enter a Bible verse..."
+                  class="w-full rounded-xl border border-[#E5D9C8] bg-ivory/40 focus:bg-white px-3.5 py-2.5 text-sm text-ink leading-snug placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-pine/20 focus:border-pine transition resize-y"
+                ></textarea>
+              </div>
+
+              <div>
+                <label for="bible-ref-input" class="block text-xs font-semibold text-ink/80 mb-1">Scripture Reference</label>
+                <input
+                  type="text"
+                  id="bible-ref-input"
+                  maxlength="40"
+                  placeholder="e.g. Luke 2:11"
+                  class="w-full rounded-xl border border-[#E5D9C8] bg-ivory/40 focus:bg-white px-3.5 py-2 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-pine/20 focus:border-pine transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal Message & Greeting -->
+          <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs space-y-4">
+            <h2 class="font-serif text-lg font-semibold text-ink">Your Christmas Message</h2>
+
+            <!-- Greeting Header -->
+            <div>
+              <label for="greeting-input" class="block text-xs font-semibold text-ink/80 mb-1">Greeting Header</label>
+              <input
+                type="text"
+                id="greeting-input"
+                maxlength="40"
+                placeholder="Merry Christmas"
+                class="w-full rounded-xl border border-[#E5D9C8] bg-ivory/40 focus:bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-pine/20 focus:border-pine transition"
+              />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-greeting="Merry Christmas" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">Merry Christmas</button>
+                <button type="button" data-greeting="Joy to the World" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">Joy to the World</button>
+                <button type="button" data-greeting="Peace & Blessings" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">Peace &amp; Blessings</button>
+                <button type="button" data-greeting="Season's Greetings" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">Season's Greetings</button>
+              </div>
+            </div>
+
+            <!-- To & From -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="to-input" class="block text-xs font-semibold text-ink/80 mb-1">To (Recipient)</label>
+                <input
+                  type="text"
+                  id="to-input"
+                  maxlength="60"
+                  placeholder="e.g. Dearest Maya & Family"
+                  class="w-full rounded-xl border border-[#E5D9C8] bg-ivory/40 focus:bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-pine/20 focus:border-pine transition"
+                />
+              </div>
+              <div>
+                <label for="from-input" class="block text-xs font-semibold text-ink/80 mb-1">From (Your Name)</label>
+                <input
+                  type="text"
+                  id="from-input"
+                  maxlength="60"
+                  placeholder="e.g. With love, Alex"
+                  class="w-full rounded-xl border border-[#E5D9C8] bg-ivory/40 focus:bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-pine/20 focus:border-pine transition"
+                />
+              </div>
+            </div>
+
+            <!-- Wish Textarea -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="wish-input" class="block text-xs font-semibold text-ink/80">Your Christmas Wish</label>
+                <span id="char-counter" class="text-[11px] font-semibold text-ink/50">0 / 240</span>
+              </div>
+              <textarea
+                id="wish-input"
+                rows="3"
+                maxlength="240"
+                placeholder="Write your heartfelt holiday wish here..."
+                class="w-full rounded-xl border border-[#E5D9C8] bg-ivory/40 focus:bg-white px-3.5 py-2.5 text-sm text-ink leading-relaxed placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-pine/20 focus:border-pine transition resize-y"
+              ></textarea>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-wish-preset="cozy" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">✨ Warm &amp; Cozy</button>
+                <button type="button" data-wish-preset="family" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">🎄 Family &amp; Friends</button>
+                <button type="button" data-wish-preset="funny" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">🍪 Funny &amp; Light</button>
+                <button type="button" data-wish-preset="formal" class="px-2.5 py-1 rounded-full bg-ivory hover:bg-parchment border border-[#E5D9C8] text-[11px] font-semibold text-ink/80 transition">🥂 Formal</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PHOTO UPLOAD & FRAME -->
+        <div id="tab-panel-photo" class="hidden space-y-4">
+          <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-serif text-lg font-semibold text-ink">Add a Photo <span class="font-sans text-xs font-normal text-ink/45">(Optional)</span></h2>
+              <button type="button" id="remove-photo-btn" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold text-crimson hover:bg-crimson/10 transition">
+                Remove Photo
+              </button>
+            </div>
+
+            <div
+              id="photo-dropzone"
+              role="button"
+              tabindex="0"
+              aria-label="Upload a festive photo"
+              class="rounded-2xl border-2 border-dashed border-[#DFD4C4] bg-ivory/60 hover:bg-ivory hover:border-pine/40 p-5 text-center cursor-pointer transition"
+            >
+              <input type="file" id="photo-input" accept="image/*" class="hidden" />
+              <div class="flex flex-col items-center justify-center gap-2">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-[#E5D9C8] flex items-center justify-center overflow-hidden shadow-xs">
+                  <img id="photo-thumb" src="" alt="Uploaded preview" class="hidden w-full h-full object-cover" />
+                  <svg id="photo-icon" class="w-6 h-6 text-pine/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-semibold text-ink">Tap to choose a photo <span class="text-ink/50 font-normal">or drag &amp; drop</span></p>
+                <p class="text-[11px] text-ink/50">Leave empty to show the matching Christmas graphic emblem.</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-ink/75 mb-2">Photo Layout</p>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label="Photo frame shape">
+                <button type="button" data-frame="full" class="frame-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Full Page</button>
+                <button type="button" data-frame="arch" class="frame-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Arch</button>
+                <button type="button" data-frame="circle" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Circle</button>
+                <button type="button" data-frame="polaroid" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Polaroid</button>
+                <button type="button" data-frame="rounded" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Rounded</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print relative z-10 border-t border-[#E5D9C8] bg-white/60 py-5 text-center">
+    <p class="text-xs text-ink/55">
+      MerryCard — Crafted for warm Christmas wishes &amp; scripture. Everything stays privately on your device.
+    </p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 4 Wish Starter Presets
+      const WISH_PRESETS = {
+        cozy: 'May your home be filled with warmth, laughter, and peaceful moments that linger well into the New Year.',
+        family: 'So grateful for every memory we shared this year. Wishing you a joyful Christmas surrounded by love and happiness!',
+        funny: 'Wishing you a Christmas full of zero stress, endless cookies, and gifts you will not have to secretly return!',
+        formal: 'Wishing you and your family a wonderful Christmas season and a prosperous, healthy New Year.'
+      };
+
+      // 6 Christmas Bible Verse Presets
+      const BIBLE_PRESETS = {
+        luke2_11: {
+          text: 'For unto you is born this day in the city of David a Savior, who is Christ the Lord.',
+          ref: 'Luke 2:11'
+        },
+        isaiah9_6: {
+          text: 'For to us a child is born, to us a son is given... Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.',
+          ref: 'Isaiah 9:6'
+        },
+        luke2_14: {
+          text: 'Glory to God in the highest, and on earth peace, good will toward men.',
+          ref: 'Luke 2:14'
+        },
+        john1_14: {
+          text: 'The Word became flesh and made his dwelling among us.',
+          ref: 'John 1:14'
+        },
+        matt1_23: {
+          text: 'They will call him Immanuel—which means "God with us."',
+          ref: 'Matthew 1:23'
+        },
+        james1_17: {
+          text: 'Every good and perfect gift is from above.',
+          ref: 'James 1:17'
+        }
+      };
+
+      // Default Sample Card State
+      const SAMPLE_STATE = {
+        theme: 'holly',          // 'holly' | 'pine' | 'bethlehem' | 'candlelight' | 'winterberry'
+        graphic: 'holly',        // 'holly' | 'star' | 'tree' | 'ornaments' | 'snowflakes'
+        aspect: 'portrait',      // 'portrait' | 'postcard'
+        greeting: 'Merry Christmas',
+        to: 'Dearest Maya & Family',
+        wish: WISH_PRESETS.cozy,
+        from: 'With love, Alex',
+        showBible: true,
+        bibleText: BIBLE_PRESETS.luke2_11.text,
+        bibleRef: BIBLE_PRESETS.luke2_11.ref,
+        photo: '',
+        frame: 'full'            // 'full' | 'arch' | 'circle' | 'polaroid' | 'rounded'
+      };
+
+      let state = { ...SAMPLE_STATE };
+      let snowEnabled = true;
+
+      // DOM Elements
+      const snowLayer = document.getElementById('snow-layer');
+      const toggleSnowBtn = document.getElementById('toggle-snow-btn');
+      const snowLabel = document.getElementById('snow-label');
+
+      const cardEl = document.getElementById('christmas-card');
+      const ratioPortraitBtn = document.getElementById('ratio-portrait-btn');
+      const ratioPostcardBtn = document.getElementById('ratio-postcard-btn');
+      const loadSampleBtn = document.getElementById('load-sample-btn');
+      const resetCardBtn = document.getElementById('reset-card-btn');
+
+      const downloadPngBtn = document.getElementById('download-png-btn');
+      const downloadBtnText = document.getElementById('download-btn-text');
+      const shareCardBtn = document.getElementById('share-card-btn');
+      const shareBtnText = document.getElementById('share-btn-text');
+      const printCardBtn = document.getElementById('print-card-btn');
+
+      const tabBtns = document.querySelectorAll('[data-tab]');
+      const tabPanels = {
+        design: document.getElementById('tab-panel-design'),
+        message: document.getElementById('tab-panel-message'),
+        photo: document.getElementById('tab-panel-photo')
+      };
+
+      const themeBtns = document.querySelectorAll('[data-theme]');
+      const graphicBtns = document.querySelectorAll('[data-graphic]');
+
+      const bibleToggle = document.getElementById('bible-toggle');
+      const bibleToggleLabel = document.getElementById('bible-toggle-label');
+      const bibleFieldsWrap = document.getElementById('bible-fields-wrap');
+      const bibleTextInput = document.getElementById('bible-text-input');
+      const bibleRefInput = document.getElementById('bible-ref-input');
+      const versePresetBtns = document.querySelectorAll('[data-verse-preset]');
+
+      const greetingInput = document.getElementById('greeting-input');
+      const greetingChips = document.querySelectorAll('[data-greeting]');
+      const toInput = document.getElementById('to-input');
+      const fromInput = document.getElementById('from-input');
+      const wishInput = document.getElementById('wish-input');
+      const charCounter = document.getElementById('char-counter');
+      const wishPresetBtns = document.querySelectorAll('[data-wish-preset]');
+
+      const photoDropzone = document.getElementById('photo-dropzone');
+      const photoInput = document.getElementById('photo-input');
+      const photoThumb = document.getElementById('photo-thumb');
+      const photoIcon = document.getElementById('photo-icon');
+      const removePhotoBtn = document.getElementById('remove-photo-btn');
+      const frameBtns = document.querySelectorAll('[data-frame]');
+      const toastContainer = document.getElementById('toast-container');
+
+      // Utility: Safe HTML escaping
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Utility: Toast notification
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        const bg = type === 'error' ? 'bg-crimson text-white' : 'bg-ink text-white';
+        toast.className = `toast-enter pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2.5 ${bg}`;
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-white' : 'bg-[#F0D27A]'} shrink-0"></span>
+          <span>${escapeHtml(message)}</span>
+        `;
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 2600);
+      }
+
+      // Snowfall generator
+      function initSnow() {
+        snowLayer.innerHTML = '';
+        const count = window.innerWidth < 640 ? 22 : 34;
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'snowflake';
+          const size = (Math.random() * 4 + 3).toFixed(1);
+          flake.style.width = `${size}px`;
+          flake.style.height = `${size}px`;
+          flake.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+          flake.style.animationDuration = `${(Math.random() * 8 + 7).toFixed(2)}s`;
+          flake.style.animationDelay = `${(Math.random() * -14).toFixed(2)}s`;
+          flake.style.setProperty('--drift', `${(Math.random() * 50 - 25).toFixed(0)}px`);
+          snowLayer.appendChild(flake);
+        }
+      }
+
+      // Top / Corner Decorative Graphic Overlay for each of the 5 Motifs
+      function getGraphicOverlaySVG(graphic, colors) {
+        if (graphic === 'holly') {
+          return `
+            <svg class="pointer-events-none absolute top-3 left-3 w-14 h-14 opacity-90" viewBox="0 0 64 64" fill="none">
+              <path d="M8 10 C18 8, 28 16, 30 26 C20 26, 12 20, 8 10Z" fill="#1E5631" />
+              <path d="M10 34 C12 24, 22 18, 30 24 C26 32, 18 36, 10 34Z" fill="#2A6F41" />
+              <circle cx="26" cy="22" r="3.2" fill="#C81E2B" />
+              <circle cx="31" cy="26" r="3" fill="#E02424" />
+              <circle cx="24" cy="28" r="2.8" fill="#B91C1C" />
+            </svg>
+            <svg class="pointer-events-none absolute top-3 right-3 w-14 h-14 opacity-90 -scale-x-100" viewBox="0 0 64 64" fill="none">
+              <path d="M8 10 C18 8, 28 16, 30 26 C20 26, 12 20, 8 10Z" fill="#1E5631" />
+              <path d="M10 34 C12 24, 22 18, 30 24 C26 32, 18 36, 10 34Z" fill="#2A6F41" />
+              <circle cx="26" cy="22" r="3.2" fill="#C81E2B" />
+              <circle cx="31" cy="26" r="3" fill="#E02424" />
+              <circle cx="24" cy="28" r="2.8" fill="#B91C1C" />
+            </svg>
+          `;
+        }
+        if (graphic === 'ornaments') {
+          return `
+            <svg class="pointer-events-none absolute top-0 inset-x-0 w-full h-16 opacity-90" viewBox="0 0 360 64" preserveAspectRatio="none" fill="none">
+              <path d="M0 12 Q90 30 180 14 Q270 30 360 12" stroke="${colors.gold}" stroke-width="1.6" fill="none" />
+              <line x1="65" y1="21" x2="65" y2="38" stroke="${colors.gold}" stroke-width="1.2" />
+              <circle cx="65" cy="45" r="8" fill="#B91C1C" stroke="${colors.gold}" stroke-width="1.2" />
+              <line x1="295" y1="21" x2="295" y2="38" stroke="${colors.gold}" stroke-width="1.2" />
+              <circle cx="295" cy="45" r="8" fill="#1E5631" stroke="${colors.gold}" stroke-width="1.2" />
+              <line x1="180" y1="14" x2="180" y2="28" stroke="${colors.gold}" stroke-width="1.2" />
+              <circle cx="180" cy="33" r="5" fill="${colors.gold}" />
+            </svg>
+          `;
+        }
+        if (graphic === 'star') {
+          return `
+            <svg class="pointer-events-none absolute top-4 left-5 w-7 h-7 opacity-80" viewBox="0 0 24 24" fill="${colors.gold}">
+              <path d="M12 1l2.2 7.8L22 11l-7.8 2.2L12 21l-2.2-7.8L2 11l7.8-2.2L12 1z" />
+            </svg>
+            <svg class="pointer-events-none absolute top-4 right-5 w-7 h-7 opacity-80" viewBox="0 0 24 24" fill="${colors.gold}">
+              <path d="M12 1l2.2 7.8L22 11l-7.8 2.2L12 21l-2.2-7.8L2 11l7.8-2.2L12 1z" />
+            </svg>
+          `;
+        }
+        if (graphic === 'snowflakes') {
+          return `
+            <svg class="pointer-events-none absolute top-4 left-4 w-10 h-10 opacity-65" viewBox="0 0 40 40" fill="none" stroke="${colors.gold}" stroke-width="1.5" stroke-linecap="round">
+              <path d="M20 4V36M4 20H36M9 9L31 31M31 9L9 31" />
+              <circle cx="20" cy="20" r="3" fill="${colors.gold}" />
+            </svg>
+            <svg class="pointer-events-none absolute top-4 right-4 w-10 h-10 opacity-65" viewBox="0 0 40 40" fill="none" stroke="${colors.gold}" stroke-width="1.5" stroke-linecap="round">
+              <path d="M20 4V36M4 20H36M9 9L31 31M31 9L9 31" />
+              <circle cx="20" cy="20" r="3" fill="${colors.gold}" />
+            </svg>
+          `;
+        }
+        // tree: subtle pine corner sprigs
+        return `
+          <svg class="pointer-events-none absolute bottom-4 left-4 w-9 h-9 opacity-75" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4L28 18H22L30 28H6L14 18H8L18 4Z" fill="#1E5631" />
+            <rect x="16" y="28" width="4" height="5" fill="#7C4A2D" />
+          </svg>
+          <svg class="pointer-events-none absolute bottom-4 right-4 w-9 h-9 opacity-75" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4L28 18H22L30 28H6L14 18H8L18 4Z" fill="#1E5631" />
+            <rect x="16" y="28" width="4" height="5" fill="#7C4A2D" />
+          </svg>
+        `;
+      }
+
+      // Compact Center Emblem SVG (when no photo is uploaded)
+      function getCenterEmblemSVG(graphic, colors) {
+        if (graphic === 'holly') {
+          return `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="24" stroke="${colors.gold}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.7" />
+              <path d="M16 34 C18 22, 28 20, 32 30 C26 36, 20 38, 16 34Z" fill="#1E5631" />
+              <path d="M48 34 C46 22, 36 20, 32 30 C38 36, 44 38, 48 34Z" fill="#2A6F41" />
+              <circle cx="32" cy="34" r="4" fill="#C81E2B" />
+              <circle cx="27" cy="39" r="3.5" fill="#E02424" />
+              <circle cx="37" cy="39" r="3.5" fill="#B91C1C" />
+            </svg>
+          `;
+        }
+        if (graphic === 'star') {
+          return `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="22" stroke="${colors.gold}" stroke-width="1" opacity="0.45" />
+              <path d="M32 6L36.5 25.5L56 30L36.5 34.5L32 58L27.5 34.5L8 30L27.5 25.5L32 6Z" fill="${colors.gold}" />
+              <circle cx="16" cy="16" r="2" fill="${colors.gold}" opacity="0.8" />
+              <circle cx="48" cy="46" r="2" fill="${colors.gold}" opacity="0.8" />
+            </svg>
+          `;
+        }
+        if (graphic === 'tree') {
+          return `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+              <path d="M32 10L44 26H37L48 40H39L50 52H14L25 40H16L27 26H20L32 10Z" fill="#1E5631" stroke="${colors.gold}" stroke-width="1.2" />
+              <rect x="28" y="52" width="8" height="6" rx="1" fill="#7C4A2D" />
+              <path d="M32 4L33.5 8.5L38 10L33.5 11.5L32 16L30.5 11.5L26 10L30.5 8.5L32 4Z" fill="${colors.gold}" />
+              <circle cx="28" cy="30" r="2.5" fill="#DC2626" />
+              <circle cx="37" cy="36" r="2.5" fill="${colors.gold}" />
+              <circle cx="26" cy="45" r="2.5" fill="${colors.gold}" />
+              <circle cx="38" cy="46" r="2.5" fill="#DC2626" />
+            </svg>
+          `;
+        }
+        if (graphic === 'ornaments') {
+          return `
+            <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none">
+              <line x1="32" y1="6" x2="32" y2="16" stroke="${colors.gold}" stroke-width="2" />
+              <rect x="27" y="15" width="10" height="5" rx="1.5" fill="${colors.gold}" />
+              <circle cx="32" cy="38" r="18" fill="#B91C1C" stroke="${colors.gold}" stroke-width="1.5" />
+              <path d="M16 38 Q24 31 32 38 Q40 45 48 38" stroke="${colors.gold}" stroke-width="2" fill="none" />
+              <circle cx="25" cy="30" r="2" fill="#FDF8EE" opacity="0.8" />
+              <circle cx="39" cy="30" r="2" fill="#FDF8EE" opacity="0.8" />
+            </svg>
+          `;
+        }
+        // snowflakes
+        return `
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 mx-auto" viewBox="0 0 64 64" fill="none" stroke="${colors.gold}" stroke-width="2" stroke-linecap="round">
+            <path d="M32 8V56M8 32H56M15 15L49 49M49 15L15 49" />
+            <path d="M27 14L32 19L37 14M27 50L32 45L37 50M14 27L19 32L14 37M50 27L45 32L50 37" />
+            <circle cx="32" cy="32" r="5" fill="${colors.gold}" />
+          </svg>
+        `;
+      }
+
+      // Render Live Christmas Card
+      function renderCard() {
+        const isPostcard = state.aspect === 'postcard';
+        cardEl.className = `theme-${state.theme} ${isPostcard ? 'card-aspect-postcard' : 'card-aspect-portrait'} relative w-full rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 flex flex-col justify-between`;
+
+        // Theme color tokens
+        const themeTokens = {
+          holly: {
+            innerCard: 'bg-[#FCF9F2] text-[#1F2421] border border-[#D4AF37]/70 shadow-inner',
+            outerBorder: 'border-[#E8C975]/60',
+            greetingColor: 'text-[#8B1526]',
+            accentText: 'text-[#1B4332]',
+            bodyText: 'text-[#2C2A29]',
+            mutedText: 'text-[#5C4B43]',
+            bibleBox: 'bg-[#F5EFE2]/90 border-[#D4AF37]/50',
+            bibleText: 'text-[#3B2620]',
+            bibleRef: 'text-[#8B1526]',
+            photoRing: 'border-2 border-[#C9A24B] shadow-md',
+            divider: 'bg-[#C9A24B]/50',
+            gold: '#D4AF37'
+          },
+          pine: {
+            innerCard: 'bg-transparent',
+            outerBorder: 'border-[#D4AF37]/55',
+            greetingColor: 'text-[#F0D27A]',
+            accentText: 'text-[#F6E2A8]',
+            bodyText: 'text-[#FDF8EE]/95',
+            mutedText: 'text-[#E6DEC8]/80',
+            bibleBox: 'bg-black/20 border-[#D4AF37]/40',
+            bibleText: 'text-[#FDF8EE]/95',
+            bibleRef: 'text-[#F0D27A]',
+            photoRing: 'border-2 border-[#E8C975]/80 shadow-lg',
+            divider: 'bg-[#D4AF37]/45',
+            gold: '#E8C975'
+          },
+          bethlehem: {
+            innerCard: 'bg-transparent',
+            outerBorder: 'border-[#F0D27A]/50',
+            greetingColor: 'text-[#F4D882]',
+            accentText: 'text-[#BAE6FD]',
+            bodyText: 'text-[#F8FAFC]/95',
+            mutedText: 'text-[#CBD5E1]/80',
+            bibleBox: 'bg-white/[0.07] border-[#F0D27A]/35',
+            bibleText: 'text-[#F8F4EC]',
+            bibleRef: 'text-[#F4D882]',
+            photoRing: 'border-2 border-[#F0D27A]/75 shadow-lg',
+            divider: 'bg-[#F0D27A]/40',
+            gold: '#F0D27A'
+          },
+          candlelight: {
+            innerCard: 'bg-transparent',
+            outerBorder: 'border-[#C9A24B]/70',
+            greetingColor: 'text-[#7A1C24]',
+            accentText: 'text-[#1B4332]',
+            bodyText: 'text-[#3D1A1E]',
+            mutedText: 'text-[#6B4440]',
+            bibleBox: 'bg-white/65 border-[#C9A24B]/50',
+            bibleText: 'text-[#4A2520]',
+            bibleRef: 'text-[#7A1C24]',
+            photoRing: 'border-2 border-[#C9A24B] shadow-md',
+            divider: 'bg-[#C9A24B]/50',
+            gold: '#C9A24B'
+          },
+          winterberry: {
+            innerCard: 'bg-white/65 border border-white/90',
+            outerBorder: 'border-[#B91C1C]/35',
+            greetingColor: 'text-[#B91C1C]',
+            accentText: 'text-[#164E3A]',
+            bodyText: 'text-[#1E293B]',
+            mutedText: 'text-[#475569]',
+            bibleBox: 'bg-[#F0F7FC] border-[#B91C1C]/25',
+            bibleText: 'text-[#1E293B]',
+            bibleRef: 'text-[#B91C1C]',
+            photoRing: 'border-2 border-[#B91C1C]/50 shadow-md',
+            divider: 'bg-[#B91C1C]/30',
+            gold: '#B91C1C'
+          }
+        }[state.theme];
+
+        const isFullPhoto = Boolean(state.photo && state.frame === 'full');
+
+        if (isFullPhoto) {
+          themeTokens.innerCard = 'bg-black/10';
+          themeTokens.outerBorder = 'border-white/55';
+          themeTokens.greetingColor = 'text-white';
+          themeTokens.accentText = 'text-white';
+          themeTokens.bodyText = 'text-white';
+          themeTokens.mutedText = 'text-white';
+          themeTokens.bibleBox = 'bg-black/25 border-white/35';
+          themeTokens.bibleText = 'text-white';
+          themeTokens.bibleRef = 'text-[#F4D882]';
+          themeTokens.divider = 'bg-white/70';
+          themeTokens.gold = '#F4D882';
+        }
+
+        const greeting = escapeHtml(state.greeting.trim() || 'Merry Christmas');
+        const toText = escapeHtml(state.to.trim() || 'Dearest Friend');
+        const wishText = escapeHtml(state.wish.trim() || 'Wishing you warmth, joy, and peace throughout this Christmas season.');
+        const fromText = escapeHtml(state.from.trim() || 'Warmly, Your Friend');
+        const bibleText = escapeHtml(state.bibleText.trim());
+        const bibleRef = escapeHtml(state.bibleRef.trim());
+        const photoCopyClass = isFullPhoto ? 'photo-copy-shadow' : '';
+        const photoMessageClass = isFullPhoto ? 'photo-glass-panel' : '';
+        const photoBibleClass = isFullPhoto ? 'photo-bible-glass' : '';
+        const photoFlourishClass = isFullPhoto ? 'photo-gold-flourish' : '';
+
+        // Dedicated Bible Verse Block (when enabled and non-empty)
+        const bibleBlock = state.showBible && (bibleText || bibleRef)
+          ? `
+            <div class="w-full rounded-xl border px-3 py-2 ${themeTokens.bibleBox} ${photoBibleClass} text-center">
+              <p class="font-serif italic text-[10.5px] sm:text-[11.5px] leading-snug ${themeTokens.bibleText} ${photoCopyClass}">
+                “${bibleText}”
+              </p>
+              ${bibleRef ? `<p class="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.14em] mt-1 ${themeTokens.bibleRef} ${photoCopyClass}">— ${bibleRef}</p>` : ''}
+            </div>
+          `
+          : '';
+
+        // Photo or Graphic Emblem
+        let visualBlock = '';
+        if (state.photo) {
+          if (isFullPhoto) {
+            visualBlock = '';
+          } else {
+          const sizeClass = isPostcard
+            ? (state.frame === 'circle' ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-28 h-32 sm:w-32 sm:h-36')
+            : (state.frame === 'circle' ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-28 h-28 sm:w-32 sm:h-32');
+
+          if (state.frame === 'polaroid') {
+            visualBlock = `
+              <div class="frame-polaroid w-24 sm:w-28 mx-auto shrink-0 -rotate-1">
+                <img src="${state.photo}" alt="Christmas photo" class="w-full aspect-square object-cover rounded-[2px]" />
+              </div>
+            `;
+          } else {
+            visualBlock = `
+              <div class="frame-${state.frame} ${sizeClass} ${themeTokens.photoRing} overflow-hidden mx-auto shrink-0 bg-black/10">
+                <img src="${state.photo}" alt="Christmas photo" class="w-full h-full object-cover" />
+              </div>
+            `;
+          }
+          }
+        } else {
+          visualBlock = `<div class="shrink-0">${getCenterEmblemSVG(state.graphic, themeTokens)}</div>`;
+        }
+
+        const overlayGraphics = isFullPhoto
+          ? ''
+          : getGraphicOverlaySVG(state.graphic, themeTokens);
+        const photoBackground = isFullPhoto
+          ? `<img src="${state.photo}" alt="" class="photo-full-cover" /><div class="photo-full-shade"></div>`
+          : '';
+
+        // Card Layout: Postcard 3:2 vs Portrait 4:5
+        if (isPostcard) {
+          cardEl.innerHTML = `
+            <div class="relative z-10 h-full w-full p-3.5 sm:p-4 flex">
+              ${photoBackground}
+              <div class="card-inner-frame relative w-full h-full rounded-xl border ${themeTokens.outerBorder} ${themeTokens.innerCard} px-5 py-4 sm:px-7 sm:py-5 flex flex-col justify-between overflow-hidden">
+                ${overlayGraphics}
+                <!-- Top Greeting -->
+                <div class="relative z-10 text-center">
+                  <h1 class="font-script text-3xl sm:text-4xl leading-none ${themeTokens.greetingColor} ${photoCopyClass}">${greeting}</h1>
+                  <div class="card-flourish ${themeTokens.accentText} ${photoFlourishClass}"><span>✦</span></div>
+                </div>
+
+                <!-- Middle 2-Column Content -->
+                <div class="relative z-10 flex-1 flex items-center gap-4 sm:gap-6 min-h-0 my-1">
+                  <div class="shrink-0 flex items-center justify-center">${visualBlock}</div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-center text-left space-y-1.5">
+                    <div class="${photoMessageClass}">
+                    <p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.accentText} ${photoCopyClass} truncate">To: ${toText}</p>
+                    <p class="font-serif text-[11.5px] sm:text-[13px] leading-snug ${themeTokens.bodyText} ${photoCopyClass} whitespace-pre-line break-words">${wishText}</p>
+                    </div>
+                    ${bibleBlock}
+                    <div class="pt-0.5">
+                      <p class="font-serif italic text-xs font-semibold ${themeTokens.mutedText} ${photoCopyClass} truncate">${fromText}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          cardEl.innerHTML = `
+            <div class="relative z-10 h-full w-full p-3.5 sm:p-4 flex">
+              ${photoBackground}
+              <div class="card-inner-frame relative w-full h-full rounded-xl border ${themeTokens.outerBorder} ${themeTokens.innerCard} px-5 py-5 sm:px-7 sm:py-6 flex flex-col items-center justify-between text-center gap-2 overflow-hidden">
+                ${overlayGraphics}
+                <!-- Greeting Header -->
+                <div class="relative z-10 pt-1">
+                  <h1 class="font-script text-4xl sm:text-[44px] leading-none ${themeTokens.greetingColor} ${photoCopyClass}">${greeting}</h1>
+                  <div class="card-flourish ${themeTokens.accentText} ${photoFlourishClass}"><span>❋</span></div>
+                </div>
+
+                <!-- Optional Photo or Christmas Graphic Emblem -->
+                <div class="relative z-10">${visualBlock}</div>
+
+                <!-- To & Wish -->
+                <div class="relative z-10 w-full max-w-[330px] space-y-1.5 ${photoMessageClass}">
+                  <p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.accentText} ${photoCopyClass} break-words">To ${toText},</p>
+                  <p class="font-serif text-[12px] sm:text-[13.5px] leading-relaxed ${themeTokens.bodyText} ${photoCopyClass} whitespace-pre-line break-words">${wishText}</p>
+                </div>
+
+                <!-- Dedicated Bible Verse Box -->
+                <div class="relative z-10 w-full max-w-[330px]">${bibleBlock}</div>
+
+                <!-- Signature -->
+                <div class="relative z-10 w-full flex flex-col items-center gap-1">
+                  <div class="w-10 h-px ${themeTokens.divider}"></div>
+                  <p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.mutedText} ${photoCopyClass} break-words">${fromText}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Sync UI controls from state
+      function syncInputsFromState() {
+        greetingInput.value = state.greeting;
+        toInput.value = state.to;
+        fromInput.value = state.from;
+        wishInput.value = state.wish;
+        charCounter.textContent = `${state.wish.length} / 240`;
+
+        bibleToggle.checked = state.showBible;
+        bibleToggleLabel.textContent = state.showBible ? 'Show' : 'Hidden';
+        bibleFieldsWrap.classList.toggle('opacity-45', !state.showBible);
+        bibleFieldsWrap.classList.toggle('pointer-events-none', !state.showBible);
+        bibleTextInput.value = state.bibleText;
+        bibleRefInput.value = state.bibleRef;
+
+        if (state.photo) {
+          photoThumb.src = state.photo;
+          photoThumb.classList.remove('hidden');
+          photoIcon.classList.add('hidden');
+          removePhotoBtn.classList.remove('hidden');
+        } else {
+          photoThumb.src = '';
+          photoThumb.classList.add('hidden');
+          photoIcon.classList.remove('hidden');
+          removePhotoBtn.classList.add('hidden');
+        }
+
+        themeBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-theme') === state.theme;
+          btn.classList.toggle('border-crimson', active);
+          btn.classList.toggle('bg-crimson/[0.04]', active);
+          btn.classList.toggle('border-[#E5D9C8]', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+
+        graphicBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-graphic') === state.graphic;
+          btn.classList.toggle('border-pine', active);
+          btn.classList.toggle('bg-pine/[0.05]', active);
+          btn.classList.toggle('border-[#E5D9C8]', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+
+        frameBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-frame') === state.frame;
+          btn.classList.toggle('border-pine', active);
+          btn.classList.toggle('bg-pine/[0.05]', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('border-[#E5D9C8]', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+
+        const isPortrait = state.aspect === 'portrait';
+        ratioPortraitBtn.className = isPortrait
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-ink shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-ink/60 hover:text-ink transition';
+        ratioPostcardBtn.className = !isPortrait
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-ink shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-ink/60 hover:text-ink transition';
+      }
+
+      // Switch Control Tabs
+      function setActiveTab(tabName) {
+        Object.keys(tabPanels).forEach((key) => {
+          tabPanels[key].classList.toggle('hidden', key !== tabName);
+        });
+        tabBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-crimson text-white shadow-xs transition'
+            : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-ink/70 hover:bg-ivory transition';
+        });
+      }
+
+      // Photo file reader
+      function handlePhotoFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          state.photo = e.target.result;
+          syncInputsFromState();
+          renderCard();
+          showToast('Photo added to your card!');
+        };
+        reader.onerror = () => showToast('Could not read the selected photo.', 'error');
+        reader.readAsDataURL(file);
+      }
+
+      // High-Res 2x PNG Capture
+      async function captureCardBlob() {
+        if (typeof html2canvas === 'undefined') {
+          throw new Error('Image export library is still loading. Please try again.');
+        }
+        const canvas = await html2canvas(cardEl, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: null,
+          logging: false
+        });
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Failed to generate image.'));
+          }, 'image/png', 1.0);
+        });
+      }
+
+      function triggerBlobDownload(blob) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const safeName = (state.to || 'christmas-wish').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        link.href = url;
+        link.download = `merrycard-${safeName || 'wish'}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // =========================================
+      // EVENT LISTENERS
+      // =========================================
+      tabBtns.forEach((btn) => btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab'))));
+
+      toggleSnowBtn.addEventListener('click', () => {
+        snowEnabled = !snowEnabled;
+        snowLayer.style.opacity = snowEnabled ? '1' : '0';
+        toggleSnowBtn.setAttribute('aria-pressed', String(snowEnabled));
+        snowLabel.textContent = snowEnabled ? 'Snow: On' : 'Snow: Off';
+      });
+
+      ratioPortraitBtn.addEventListener('click', () => { state.aspect = 'portrait'; syncInputsFromState(); renderCard(); });
+      ratioPostcardBtn.addEventListener('click', () => { state.aspect = 'postcard'; syncInputsFromState(); renderCard(); });
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.getAttribute('data-theme');
+          syncInputsFromState();
+          renderCard();
+        });
+      });
+
+      graphicBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.graphic = btn.getAttribute('data-graphic');
+          syncInputsFromState();
+          renderCard();
+        });
+      });
+
+      // Bible Verse Controls
+      bibleToggle.addEventListener('change', (e) => {
+        state.showBible = e.target.checked;
+        syncInputsFromState();
+        renderCard();
+      });
+
+      bibleTextInput.addEventListener('input', (e) => { state.bibleText = e.target.value; renderCard(); });
+      bibleRefInput.addEventListener('input', (e) => { state.bibleRef = e.target.value; renderCard(); });
+
+      versePresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = BIBLE_PRESETS[btn.getAttribute('data-verse-preset')];
+          if (!preset) return;
+          state.showBible = true;
+          state.bibleText = preset.text;
+          state.bibleRef = preset.ref;
+          syncInputsFromState();
+          renderCard();
+          showToast(`Added ${preset.ref}`);
+        });
+      });
+
+      // Message Controls
+      greetingInput.addEventListener('input', (e) => { state.greeting = e.target.value; renderCard(); });
+      greetingChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.greeting = chip.getAttribute('data-greeting');
+          greetingInput.value = state.greeting;
+          renderCard();
+        });
+      });
+
+      toInput.addEventListener('input', (e) => { state.to = e.target.value; renderCard(); });
+      fromInput.addEventListener('input', (e) => { state.from = e.target.value; renderCard(); });
+      wishInput.addEventListener('input', (e) => {
+        state.wish = e.target.value;
+        charCounter.textContent = `${state.wish.length} / 240`;
+        renderCard();
+      });
+
+      wishPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.wish = WISH_PRESETS[btn.getAttribute('data-wish-preset')] || '';
+          wishInput.value = state.wish;
+          charCounter.textContent = `${state.wish.length} / 240`;
+          renderCard();
+          showToast('Wish starter applied');
+        });
+      });
+
+      // Photo Upload & Frame
+      photoDropzone.addEventListener('click', () => photoInput.click());
+      photoDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); photoInput.click(); }
+      });
+      photoInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
+        photoInput.value = '';
+      });
+      ['dragenter', 'dragover'].forEach((evt) => {
+        photoDropzone.addEventListener(evt, (e) => { e.preventDefault(); photoDropzone.classList.add('dropzone-active'); });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        photoDropzone.addEventListener(evt, (e) => { e.preventDefault(); photoDropzone.classList.remove('dropzone-active'); });
+      });
+      photoDropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePhotoFile(e.dataTransfer.files[0]);
+      });
+
+      removePhotoBtn.addEventListener('click', () => {
+        state.photo = '';
+        syncInputsFromState();
+        renderCard();
+        showToast('Photo removed');
+      });
+
+      frameBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.frame = btn.getAttribute('data-frame');
+          syncInputsFromState();
+          renderCard();
+        });
+      });
+
+      // Sample & Reset
+      loadSampleBtn.addEventListener('click', () => {
+        state = { ...SAMPLE_STATE, aspect: state.aspect, theme: state.theme, graphic: state.graphic };
+        syncInputsFromState();
+        renderCard();
+        showToast('Sample Christmas card loaded');
+      });
+
+      resetCardBtn.addEventListener('click', () => {
+        state.greeting = 'Merry Christmas';
+        state.to = '';
+        state.wish = '';
+        state.from = '';
+        state.bibleText = '';
+        state.bibleRef = '';
+        state.photo = '';
+        syncInputsFromState();
+        renderCard();
+        showToast('Card fields cleared');
+      });
+
+      // Download PNG, Share & Print
+      downloadPngBtn.addEventListener('click', async () => {
+        downloadPngBtn.disabled = true;
+        downloadBtnText.textContent = 'Creating PNG...';
+        try {
+          const blob = await captureCardBlob();
+          triggerBlobDownload(blob);
+          showToast('Christmas card downloaded!');
+        } catch (err) {
+          showToast(err.message || 'Could not export image.', 'error');
+        } finally {
+          downloadPngBtn.disabled = false;
+          downloadBtnText.textContent = 'Download PNG';
+        }
+      });
+
+      shareCardBtn.addEventListener('click', async () => {
+        shareCardBtn.disabled = true;
+        shareBtnText.textContent = 'Preparing...';
+        try {
+          const blob = await captureCardBlob();
+          const file = new File([blob], 'christmas-wish-card.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: state.greeting || 'Merry Christmas',
+              text: `A Christmas wish for ${state.to || 'you'}!`,
+              files: [file]
+            });
+            showToast('Card shared!');
+          } else {
+            triggerBlobDownload(blob);
+            showToast('Card saved — attach it in WhatsApp or Messages!');
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') showToast('Could not share right now. Try Download PNG.', 'error');
+        } finally {
+          shareCardBtn.disabled = false;
+          shareBtnText.textContent = 'Share Card';
+        }
+      });
+
+      printCardBtn.addEventListener('click', () => window.print());
+
+      // Initialize
+      initSnow();
+      syncInputsFromState();
+      renderCard();
+    })();
+  </script>
+</body>
+</html>
