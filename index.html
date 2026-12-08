@@ -245,6 +245,53 @@
       pointer-events: none;
     }
 
+    .mobile-preview-dock {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .mobile-preview-thumb {
+      position: relative;
+      width: 88px;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .mobile-preview-thumb.is-postcard {
+      aspect-ratio: 3 / 2;
+    }
+
+    .mobile-preview-mini-card {
+      width: 440px !important;
+      max-width: none !important;
+      transform: scale(0.2);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    .mobile-preview-dialog:not(.hidden) {
+      display: flex;
+    }
+
+    .mobile-preview-dialog-card {
+      width: 100% !important;
+      max-width: min(580px, calc(100vw - 32px)) !important;
+    }
+
+    .mobile-preview-dialog-card.card-aspect-portrait {
+      max-width: min(440px, calc(100vw - 32px)) !important;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-preview-dock,
+      .mobile-preview-dialog {
+        display: none !important;
+      }
+    }
+
     .photo-copy-shadow {
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72), 0 1px 2px rgba(0, 0, 0, 0.8);
     }
@@ -823,6 +870,34 @@
     </div>
   </main>
 
+  <div id="mobile-preview-dock" class="mobile-preview-dock no-print hidden rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-2xl lg:hidden" aria-label="Floating live card preview">
+    <p class="mb-1 text-center text-[9px] font-bold uppercase tracking-wider text-pine">Live preview</p>
+    <div id="mobile-preview-thumb" class="mobile-preview-thumb rounded-xl border border-[#E5D9C8] bg-ivory shadow-sm">
+      <div id="mobile-preview-mini-card"></div>
+      <button type="button" id="mobile-preview-open" class="absolute inset-0 flex items-end justify-end p-1.5" aria-label="Open larger live card preview" aria-expanded="false">
+        <span class="rounded-full bg-pine p-1.5 text-white shadow-md" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m13-5h3a2 2 0 012 2v3M3 16v3a2 2 0 002 2h3m13-5v3a2 2 0 01-2 2h-3" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <p class="mt-1 text-center text-[9px] font-medium text-ink/60">Tap to enlarge</p>
+  </div>
+
+  <div id="mobile-preview-dialog" class="mobile-preview-dialog no-print fixed inset-0 z-[60] hidden items-center justify-center bg-[#12291E]/80 p-3 sm:p-6" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="mobile-preview-title">
+    <div class="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#E5D9C8] bg-white p-3 shadow-2xl sm:p-5">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="mobile-preview-title" class="font-serif text-lg font-semibold text-ink">Your live card</h2>
+          <p class="text-[11px] text-ink/55">Updates as you customize.</p>
+        </div>
+        <button type="button" id="mobile-preview-close" class="rounded-xl border border-[#E5D9C8] bg-ivory px-3 py-2 text-sm font-semibold text-ink hover:bg-parchment" aria-label="Close card preview">Close</button>
+      </div>
+      <div id="mobile-preview-dialog-card" class="flex justify-center"></div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="no-print relative z-10 border-t border-[#E5D9C8] bg-white/60 py-5 text-center">
     <p class="text-xs text-ink/55">
@@ -1119,6 +1194,15 @@
       const readyPhotoGallery = document.getElementById('ready-photo-gallery');
       const frameBtns = document.querySelectorAll('[data-frame]');
       const toastContainer = document.getElementById('toast-container');
+      const mobilePreviewDock = document.getElementById('mobile-preview-dock');
+      const mobilePreviewThumb = document.getElementById('mobile-preview-thumb');
+      const mobilePreviewMiniCard = document.getElementById('mobile-preview-mini-card');
+      const mobilePreviewOpenBtn = document.getElementById('mobile-preview-open');
+      const mobilePreviewDialog = document.getElementById('mobile-preview-dialog');
+      const mobilePreviewDialogCard = document.getElementById('mobile-preview-dialog-card');
+      const mobilePreviewCloseBtn = document.getElementById('mobile-preview-close');
+      let mainCardVisible = true;
+      let previousBodyOverflow = '';
 
       // Utility: Safe HTML escaping
       function escapeHtml(str) {
@@ -1735,6 +1819,70 @@
             </div>
           `;
         }
+        syncMobileCardPreview();
+      }
+
+      function createCardPreviewClone(className) {
+        const clone = cardEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.classList.add(className);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+        return clone;
+      }
+
+      function syncMobileCardPreview() {
+        mobilePreviewThumb.classList.toggle('is-postcard', cardEl.classList.contains('card-aspect-postcard'));
+
+        const miniCard = createCardPreviewClone('mobile-preview-mini-card');
+        mobilePreviewMiniCard.replaceChildren(miniCard);
+
+        const dialogCard = createCardPreviewClone('mobile-preview-dialog-card');
+        mobilePreviewDialogCard.replaceChildren(dialogCard);
+      }
+
+      function syncMobilePreviewVisibility() {
+        const isMobile = window.matchMedia('(max-width: 1023px)').matches;
+        const dialogOpen = !mobilePreviewDialog.classList.contains('hidden');
+        mobilePreviewDock.classList.toggle('hidden', !isMobile || mainCardVisible || dialogOpen);
+      }
+
+      function initializeMobilePreviewVisibility() {
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            if (entries[0]) mainCardVisible = entries[0].isIntersecting;
+            syncMobilePreviewVisibility();
+          }, { threshold: 0.05 });
+          observer.observe(cardEl);
+        } else {
+          const checkVisibility = () => {
+            const bounds = cardEl.getBoundingClientRect();
+            mainCardVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+            syncMobilePreviewVisibility();
+          };
+          window.addEventListener('scroll', checkVisibility, { passive: true });
+          checkVisibility();
+        }
+        window.addEventListener('resize', syncMobilePreviewVisibility);
+      }
+
+      function openMobileCardPreview() {
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        mobilePreviewDialog.classList.remove('hidden');
+        mobilePreviewDialog.setAttribute('aria-hidden', 'false');
+        mobilePreviewOpenBtn.setAttribute('aria-expanded', 'true');
+        mobilePreviewCloseBtn.focus();
+        syncMobilePreviewVisibility();
+      }
+
+      function closeMobileCardPreview() {
+        mobilePreviewDialog.classList.add('hidden');
+        mobilePreviewDialog.setAttribute('aria-hidden', 'true');
+        mobilePreviewOpenBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = previousBodyOverflow;
+        mobilePreviewOpenBtn.focus();
+        syncMobilePreviewVisibility();
       }
 
       // Sync UI controls from state
@@ -2069,12 +2217,27 @@
       });
 
       printCardBtn.addEventListener('click', () => window.print());
+      mobilePreviewOpenBtn.addEventListener('click', openMobileCardPreview);
+      mobilePreviewCloseBtn.addEventListener('click', closeMobileCardPreview);
+      mobilePreviewDialog.addEventListener('click', (e) => {
+        if (e.target === mobilePreviewDialog) closeMobileCardPreview();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (mobilePreviewDialog.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
+          closeMobileCardPreview();
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          mobilePreviewCloseBtn.focus();
+        }
+      });
 
       // Initialize
       renderReadyPhotoGallery();
       initSnow();
       syncInputsFromState();
       renderCard();
+      initializeMobilePreviewVisibility();
     })();
   </script>
 </body>
