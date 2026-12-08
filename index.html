@@ -101,30 +101,35 @@
     .theme-holly {
       background: linear-gradient(155deg, #8B1526 0%, #630C19 60%, #450710 100%);
       color: #1F2421;
+      --photo-theme-tint: rgba(139, 21, 38, 0.2);
     }
 
     /* Theme 2: Pine & Crimson (Evergreen, Berry Red, Antique Gold) */
     .theme-pine {
       background: radial-gradient(circle at 50% 0%, #1E4D36 0%, #123222 60%, #0A2015 100%);
       color: #FDF8EE;
+      --photo-theme-tint: rgba(27, 86, 54, 0.2);
     }
 
     /* Theme 3: Star of Bethlehem (Midnight Royal Blue, Glowing Gold Starlight) */
     .theme-bethlehem {
       background: radial-gradient(circle at 50% 15%, #19376D 0%, #0D2149 55%, #07122B 100%);
       color: #F8F4EC;
+      --photo-theme-tint: rgba(25, 55, 109, 0.22);
     }
 
     /* Theme 4: Candlelight Gold (Warm Cream Parchment, Burgundy, Forest Green, Gold) */
     .theme-candlelight {
       background: linear-gradient(160deg, #FDF8EE 0%, #F4E8D1 100%);
       color: #3D1A1E;
+      --photo-theme-tint: rgba(201, 162, 75, 0.2);
     }
 
     /* Theme 5: Winter Berry (Frosted Snow-Blue & Crisp White, Scarlet & Holly Green) */
     .theme-winterberry {
       background: linear-gradient(155deg, #F4F9FD 0%, #E1EFFA 55%, #D3E6F6 100%);
       color: #16302B;
+      --photo-theme-tint: rgba(180, 214, 240, 0.24);
     }
 
     /* Elegant premium card details */
@@ -205,6 +210,14 @@
         linear-gradient(180deg, rgba(12, 18, 15, 0.38) 0%, rgba(12, 18, 15, 0.08) 32%, rgba(12, 18, 15, 0.12) 53%, rgba(12, 18, 15, 0.7) 100%),
         radial-gradient(ellipse at center, transparent 38%, rgba(7, 12, 10, 0.34) 100%);
       z-index: 1;
+      pointer-events: none;
+    }
+
+    .photo-full-theme-tint {
+      position: absolute;
+      inset: 0;
+      background: var(--photo-theme-tint);
+      z-index: 2;
       pointer-events: none;
     }
 
@@ -687,6 +700,7 @@
 
             <div>
               <p class="text-xs font-semibold text-ink/75 mb-2">Photo Layout</p>
+              <p class="text-[11px] text-ink/55 mb-2">Full Page uses your photo as the background; the other layouts place it in the center.</p>
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label="Photo frame shape">
                 <button type="button" data-frame="full" class="frame-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Full Page</button>
                 <button type="button" data-frame="arch" class="frame-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Arch</button>
@@ -1085,7 +1099,6 @@
           themeTokens.bibleText = 'text-white';
           themeTokens.bibleRef = 'text-[#F4D882]';
           themeTokens.divider = 'bg-white/70';
-          themeTokens.gold = '#F4D882';
         }
 
         const greeting = escapeHtml(state.greeting.trim() || 'Merry Christmas');
@@ -1139,11 +1152,9 @@
           visualBlock = `<div class="shrink-0">${getCenterEmblemSVG(state.graphic, themeTokens)}</div>`;
         }
 
-        const overlayGraphics = isFullPhoto
-          ? ''
-          : getGraphicOverlaySVG(state.graphic, themeTokens);
+        const overlayGraphics = getGraphicOverlaySVG(state.graphic, themeTokens);
         const photoBackground = isFullPhoto
-          ? `<img src="${state.photo}" alt="" class="photo-full-cover" /><div class="photo-full-shade"></div>`
+          ? `<img src="${state.photo}" alt="" class="photo-full-cover" /><div class="photo-full-shade"></div><div class="photo-full-theme-tint"></div>`
           : '';
 
         // Card Layout: Postcard 3:2 vs Portrait 4:5
@@ -1295,9 +1306,10 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           state.photo = e.target.result;
+          setActiveTab('design');
           syncInputsFromState();
           renderCard();
-          showToast('Photo added to your card!');
+          showToast('Photo added. Choose a color theme or graphic in Design.');
         };
         reader.onerror = () => showToast('Could not read the selected photo.', 'error');
         reader.readAsDataURL(file);
