@@ -8,7 +8,7 @@
   <!-- Google Fonts: Playfair Display (Editorial Serif), Great Vibes (Festive Script), Plus Jakarta Sans (Clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,9 +17,9 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            script: ['"Great Vibes"', 'cursive'],
-            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['"Playfair Display"', '"Noto Sans Myanmar"', 'Georgia', 'serif'],
+            script: ['"Great Vibes"', '"Noto Sans Myanmar"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
           },
           colors: {
             ivory: '#FAF7F2',
@@ -52,6 +52,10 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+    }
+
+    html[lang="my"] body {
+      font-family: 'Noto Sans Myanmar', 'Plus Jakarta Sans', sans-serif;
     }
 
     /* =========================================
@@ -331,7 +335,10 @@
     /* Photo Frame Shapes */
     .frame-arch { border-radius: 9999px 9999px 14px 14px; }
     .frame-circle { border-radius: 9999px; }
+    .frame-oval { border-radius: 50%; }
     .frame-rounded { border-radius: 16px; }
+    .frame-diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    .frame-hexagon { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
     .frame-polaroid {
       border-radius: 4px;
       background: #FFFFFF;
@@ -418,6 +425,13 @@
 
       <!-- Header Right Controls -->
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="language-toggle"
+          aria-label="Switch interface language to Myanmar"
+          class="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition"
+        ><span id="language-toggle-label">မြန်မာ</span></button>
+
         <button
           type="button"
           id="toggle-snow-btn"
@@ -528,6 +542,19 @@
 
         <!-- TAB 1: DESIGN & GRAPHICS -->
         <div id="tab-panel-design" class="space-y-4">
+          <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs">
+            <h2 class="font-serif text-lg font-semibold text-ink mb-3">Card Style</h2>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="Card style">
+              <button type="button" data-card-mode="greeting" aria-pressed="true" class="card-mode-btn rounded-xl border-2 border-pine bg-pine/[0.05] px-3 py-2.5 text-xs font-bold text-ink transition">
+                Christmas Greeting
+              </button>
+              <button type="button" data-card-mode="scripture" aria-pressed="false" class="card-mode-btn rounded-xl border-2 border-[#E5D9C8] bg-white px-3 py-2.5 text-xs font-semibold text-ink/75 transition">
+                Bible Verse Card
+              </button>
+            </div>
+            <p class="mt-2 text-[11px] text-ink/55">Choose a greeting layout or make your verse the centerpiece.</p>
+          </div>
+
           <!-- 9 Rich Christmas Color Themes -->
           <div class="bg-white rounded-3xl border border-[#E5D9C8] p-5 shadow-xs">
             <div class="flex items-center justify-between mb-3.5">
@@ -829,7 +856,7 @@
             <div class="flex items-center justify-between">
               <h2 class="font-serif text-lg font-semibold text-ink">Add a Photo <span class="font-sans text-xs font-normal text-ink/45">(Optional)</span></h2>
               <button type="button" id="remove-photo-btn" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold text-crimson hover:bg-crimson/10 transition">
-                Remove Photo
+                Remove Photos
               </button>
             </div>
 
@@ -863,12 +890,36 @@
             </div>
 
             <div>
-              <p class="text-xs font-semibold text-ink/75 mb-2">Photo Layout</p>
-              <p class="text-[11px] text-ink/55 mb-2">Full Page uses your photo as the background; the other layouts place it in the center.</p>
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="radiogroup" aria-label="Photo frame shape">
+              <p class="text-xs font-semibold text-ink/75 mb-2">Photo Composition</p>
+              <p class="text-[11px] text-ink/55 mb-2">Choose where your photo sits in the card.</p>
+              <div class="grid grid-cols-2 gap-2" role="group" aria-label="Photo composition">
+                <button type="button" data-photo-layout="classic" aria-pressed="true" class="photo-layout-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Centered</button>
+                <button type="button" data-photo-layout="top" aria-pressed="false" class="photo-layout-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 transition">Photo on Top</button>
+                <button type="button" data-photo-layout="split" aria-pressed="false" class="photo-layout-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 transition">Side by Side</button>
+                <button type="button" data-photo-layout="header" aria-pressed="false" class="photo-layout-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 transition">Photo Header</button>
+                <button type="button" data-photo-layout="collage" aria-pressed="false" class="photo-layout-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 transition">Two-Photo Collage</button>
+              </div>
+              <div id="collage-photo-controls" class="hidden mt-3 rounded-xl border border-[#E5D9C8] bg-ivory/50 p-3">
+                <label for="second-photo-input" class="block text-xs font-semibold text-ink/80 mb-1">Second collage photo</label>
+                <input type="file" id="second-photo-input" accept="image/*" class="block w-full text-xs text-ink/70 file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-pine" />
+                <div id="second-photo-preview-wrap" class="hidden mt-2 flex items-center gap-2">
+                  <img id="second-photo-thumb" src="" alt="Second collage photo preview" class="h-10 w-10 rounded-lg border border-[#E5D9C8] object-cover" />
+                  <span class="flex-1 text-[11px] font-medium text-ink/70">Second photo added</span>
+                  <button type="button" id="remove-second-photo-btn" class="rounded-lg px-2 py-1 text-[11px] font-semibold text-crimson hover:bg-crimson/10">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold text-ink/75 mb-2">Photo Frame</p>
+              <p class="text-[11px] text-ink/55 mb-2">Choose a crop shape or use your photo as a full-card background.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Photo frame shape">
                 <button type="button" data-frame="full" class="frame-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Full Page</button>
                 <button type="button" data-frame="arch" class="frame-btn py-2 px-2 rounded-xl border-2 border-pine bg-pine/[0.05] text-xs font-bold text-ink transition">Arch</button>
                 <button type="button" data-frame="circle" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Circle</button>
+                <button type="button" data-frame="oval" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Oval</button>
+                <button type="button" data-frame="diamond" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Diamond</button>
+                <button type="button" data-frame="hexagon" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Hexagon</button>
                 <button type="button" data-frame="polaroid" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Polaroid</button>
                 <button type="button" data-frame="rounded" class="frame-btn py-2 px-2 rounded-xl border-2 border-[#E5D9C8] bg-white text-xs font-semibold text-ink/75 hover:border-ink/30 transition">Rounded</button>
               </div>
@@ -989,6 +1040,192 @@
           text: 'Let the heavens rejoice, and let the earth be glad; let the sea roar, and the fulness thereof.',
           ref: 'Psalm 96:11'
         }
+      };
+
+      const MYANMAR_TRANSLATIONS = {
+        'Switch interface language to Myanmar': 'ဘာသာစကားကို မြန်မာလိုပြောင်းရန်',
+        'Switch interface language to English': 'ဘာသာစကားကို အင်္ဂလိပ်လိုပြောင်းရန်',
+        'Christmas Wish & Scripture Studio': 'ခရစ္စမတ်ဆုတောင်းကတ်နှင့် ကျမ်းစာပိုဒ်ဖန်တီးမှု',
+        'Toggle falling snow': 'နှင်းကျမှုကို ဖွင့်/ပိတ်ရန်',
+        'Snow: On': 'နှင်း: ဖွင့်ထားသည်',
+        'Snow: Off': 'နှင်း: ပိတ်ထားသည်',
+        'Private & On-Device': 'သီးသန့်ဖြစ်ပြီး စက်တွင်းတွင်သာ',
+        'Card aspect ratio': 'ကတ်အချိုးအစား',
+        'Portrait 4:5': 'ဒေါင်လိုက် ၄:၅',
+        'Postcard 3:2': 'ပို့စကတ် ၃:၂',
+        'Sample Card': 'နမူနာကတ်',
+        'Clear': 'ရှင်းလင်းရန်',
+        'Download PNG': 'PNG ဒေါင်းလုဒ်လုပ်ရန်',
+        'Share Card': 'ကတ်မျှဝေရန်',
+        'Print Card': 'ကတ်ပုံနှိပ်ရန်',
+        'Card editor sections': 'ကတ်တည်းဖြတ်မှုကဏ္ဍများ',
+        '🎨 Design': '🎨 ဒီဇိုင်း',
+        '✝️ Wish & Bible': '✝️ ဆုမွန်နှင့် ကျမ်းစာ',
+        '📷 Photo': '📷 ဓာတ်ပုံ',
+        'Card Style': 'ကတ်ပုံစံ',
+        'Card style': 'ကတ်ပုံစံ',
+        'Christmas Greeting': 'ခရစ္စမတ်နှုတ်ခွန်းဆက်ကတ်',
+        'Bible Verse Card': 'ကျမ်းစာပိုဒ်ကတ်',
+        'Merry Christmas': 'ပျော်ရွှင်သော ခရစ္စမတ်',
+        'Joy to the World': 'ကမ္ဘာလောကသို့ ဝမ်းမြောက်ခြင်း',
+        'Peace & Blessings': 'ငြိမ်းချမ်းခြင်းနှင့် ကောင်းချီးများ',
+        "Season's Greetings": 'ပွဲတော်ကာလအတွက် ဆုမွန်ကောင်းများ',
+        'Choose a greeting layout or make your verse the centerpiece.': 'နှုတ်ခွန်းဆက်ကတ် သို့မဟုတ် ကျမ်းစာပိုဒ်ကို အဓိကထားသည့်ကတ်ကို ရွေးပါ။',
+        'Christmas Color Theme': 'ခရစ္စမတ်အရောင်အပြင်အဆင်',
+        'Christmas color theme': 'ခရစ္စမတ်အရောင်အပြင်အဆင်',
+        '9 Themes': 'အပြင်အဆင် ၉ မျိုး',
+        'Classic Holly': 'ရိုးရာဟော်လီ',
+        'Red, pine & cream': 'အနီ၊ ထင်းရှူးစိမ်းနှင့် ခရင်မ်ရောင်',
+        'Pine & Crimson': 'ထင်းရှူးစိမ်းနှင့် ကြက်သွေးရောင်',
+        'Evergreen & gold': 'အမြဲစိမ်းနှင့် ရွှေရောင်',
+        'Star of Bethlehem': 'ဗက်လင်ကြယ်',
+        'Royal blue & gold': 'တော်ဝင်အပြာနှင့် ရွှေရောင်',
+        'Candlelight Gold': 'ဖယောင်းတိုင်ရွှေရောင်',
+        'Warm parchment': 'နွေးထွေးသော စက္ကူရောင်',
+        'Winter Berry': 'ဆောင်းရာသီဘယ်ရီသီး',
+        'Frosted snow blue': 'နှင်းခဲပြာရောင်',
+        'Cranberry Velvet': 'ခရမ်ဘယ်ရီကတ္တီပါ',
+        'Berry, rose & champagne': 'ဘယ်ရီ၊ နှင်းဆီနှင့် ရှန်ပိန်ရောင်',
+        'Starlit Midnight': 'ကြယ်ရောင်ညသန်းခေါင်',
+        'Indigo, violet & silver': 'မဲနယ်၊ ခရမ်းနှင့် ငွေရောင်',
+        'Gingerbread Hearth': 'ဂျင်းပေါင်မုန့်မီးဖိုအိမ်',
+        'Cocoa, cinnamon & cream': 'ကိုကိုး၊ သစ်ကြံပိုးနှင့် ခရင်မ်ရောင်',
+        'Frosted Silver': 'နှင်းခဲငွေရောင်',
+        'Ice blue, silver & white': 'ရေခဲပြာ၊ ငွေရောင်နှင့် အဖြူရောင်',
+        'Christmas Graphic Motif': 'ခရစ္စမတ်အလှဆင်ပုံ',
+        'Christmas graphic motif': 'ခရစ္စမတ်အလှဆင်ပုံ',
+        '10 Graphics': 'အလှဆင်ပုံ ၁၀ မျိုး',
+        '🌿 Holly & Berries': '🌿 ဟော်လီရွက်နှင့် ဘယ်ရီသီး',
+        'Garland & pine sprigs': 'ပန်းကုံးနှင့် ထင်းရှူးခက်များ',
+        '✨ Star of Bethlehem': '✨ ဗက်လင်ကြယ်',
+        'Radiant golden star': 'တောက်ပသော ရွှေကြယ်',
+        '🎄 Christmas Tree': '🎄 ခရစ္စမတ်သစ်ပင်',
+        'Decorated evergreen': 'အလှဆင်ထားသော အမြဲစိမ်းပင်',
+        '🔔 Ornaments & Bells': '🔔 အလှဆင်ပစ္စည်းနှင့် ခေါင်းလောင်း',
+        'Hanging festive baubles': 'တွဲလောင်းချိတ်ထားသော အလှဆင်လုံးများ',
+        '❄️ Snowflakes & Pine': '❄️ နှင်းပွင့်နှင့် ထင်းရှူးပင်',
+        'Delicate winter frost': 'နူးညံ့သော ဆောင်းနှင်းခဲ',
+        '🌿 Evergreen Wreath': '🌿 အမြဲစိမ်းပန်းခွေ',
+        'Pine circle with ruby berries': 'ပတ္တမြားရောင် ဘယ်ရီသီးပါသော ထင်းရှူးပန်းခွေ',
+        '🌺 Poinsettia': '🌺 ပွိုင်းစက်တီးယားပန်း',
+        'Festive petals and holly leaves': 'ပွဲတော်ပန်းပွင့်နှင့် ဟော်လီရွက်',
+        '🍬 Candy Canes': '🍬 သကြားလုံးတုတ်',
+        'Sweet red-and-cream stripes': 'အနီနှင့် ခရင်မ်ရောင် အစင်းများ',
+        '🔮 Snow Globe': '🔮 နှင်းကမ္ဘာလုံး',
+        'A tiny winter wonderland': 'သေးငယ်သော ဆောင်းရာသီကမ္ဘာ',
+        '👼 Angel of Peace': '👼 ငြိမ်းချမ်းရေးနတ်သမီး',
+        'Gentle wings and starlight': 'နူးညံ့သောတောင်ပံနှင့် ကြယ်ရောင်',
+        'Bible Verse': 'ကျမ်းစာပိုဒ်',
+        'Add a Christmas scripture directly on the card': 'ခရစ္စမတ်ကျမ်းစာပိုဒ်ကို ကတ်ပေါ်တွင် ထည့်ပါ',
+        'Show': 'ပြရန်',
+        'Hidden': 'ဝှက်ထားသည်',
+        'One-tap Christmas Scriptures:': 'နှိပ်တစ်ချက်ဖြင့် ခရစ္စမတ်ကျမ်းစာပိုဒ်များ:',
+        'Verse Text': 'ကျမ်းပိုဒ်စာသား',
+        'Enter a Bible verse...': 'ကျမ်းစာပိုဒ်ကို ရိုက်ထည့်ပါ...',
+        'Scripture Reference': 'ကျမ်းညွှန်း',
+        'e.g. Luke 2:11': 'ဥပမာ - Luke 2:11',
+        'Your Christmas Message': 'သင့်ခရစ္စမတ်စာတို',
+        'Greeting Header': 'နှုတ်ခွန်းဆက်ခေါင်းစဉ်',
+        'To (Recipient)': 'လက်ခံသူ',
+        'e.g. Dearest Maya & Family': 'ဥပမာ - ချစ်ရသော မိတ်ဆွေမိသားစု',
+        'From (Your Name)': 'ပေးပို့သူ',
+        'e.g. With love, Alex': 'ဥပမာ - မေတ္တာဖြင့်၊ အဲလက်စ်',
+        'Your Christmas Wish': 'သင့်ခရစ္စမတ်ဆုမွန်',
+        'Write your heartfelt holiday wish here...': 'သင့်ရင်ထဲက ခရစ္စမတ်ဆုမွန်ကို ရေးပါ...',
+        '✨ Warm & Cozy': '✨ နွေးထွေးပျူငှာမှု',
+        '🎄 Family & Friends': '🎄 မိသားစုနှင့် မိတ်ဆွေများ',
+        '🍪 Funny & Light': '🍪 ပျော်ရွှင်ပေါ့ပါးမှု',
+        '🥂 Formal': '🥂 တရားဝင်ဆန်သော',
+        '🕊️ Peace & Hope': '🕊️ ငြိမ်းချမ်းရေးနှင့် မျှော်လင့်ချက်',
+        '💛 Gratitude': '💛 ကျေးဇူးတင်မှု',
+        '💌 Thinking of You': '💌 သတိရလျက်',
+        '⭐ Christmas Magic': '⭐ ခရစ္စမတ်မှော်ဆန်မှု',
+        'Add a Photo': 'ဓာတ်ပုံထည့်ရန်',
+        '(Optional)': '(ရွေးချယ်နိုင်သည်)',
+        'Remove Photos': 'ဓာတ်ပုံများဖယ်ရှားရန်',
+        'Upload a festive photo': 'ပွဲတော်ဓာတ်ပုံတင်ရန်',
+        'Uploaded preview': 'တင်ထားသောဓာတ်ပုံ အစမ်းကြည့်ရန်',
+        'Tap to choose a photo': 'ဓာတ်ပုံရွေးရန် နှိပ်ပါ',
+        'or drag & drop': 'သို့မဟုတ် ဆွဲချပါ',
+        'Leave empty to show the matching Christmas graphic emblem.': 'မထည့်ထားပါက သက်ဆိုင်ရာ ခရစ္စမတ်အလှဆင်ပုံကို ပြသပါမည်။',
+        'Ready-to-use Christmas Pictures': 'အသင့်သုံး ခရစ္စမတ်ပုံများ',
+        'Ready-to-use Christmas pictures': 'အသင့်သုံး ခရစ္စမတ်ပုံများ',
+        'Original Art': 'မူရင်းအနုပညာပုံများ',
+        'Choose a Christmas character or festive scene, or use your own photo.': 'ခရစ္စမတ်ဇာတ်ကောင် သို့မဟုတ် ပွဲတော်မြင်ကွင်းကို ရွေးပါ၊ သို့မဟုတ် ကိုယ်ပိုင်ဓာတ်ပုံသုံးပါ။',
+        'Photo Composition': 'ဓာတ်ပုံနေရာချထားပုံ',
+        'Choose where your photo sits in the card.': 'ကတ်ထဲတွင် ဓာတ်ပုံထားမည့်နေရာကို ရွေးပါ။',
+        'Photo composition': 'ဓာတ်ပုံနေရာချထားပုံ',
+        'Centered': 'အလယ်တွင်',
+        'Photo on Top': 'ဓာတ်ပုံအပေါ်တွင်',
+        'Side by Side': 'ဘေးချင်းယှဉ်',
+        'Photo Header': 'ဓာတ်ပုံခေါင်းစီး',
+        'Two-Photo Collage': 'ဓာတ်ပုံနှစ်ပုံတွဲ',
+        'Second collage photo': 'တွဲဖက်ဓာတ်ပုံ ဒုတိယပုံ',
+        'Second collage photo preview': 'တွဲဖက်ဓာတ်ပုံ ဒုတိယပုံ အစမ်းကြည့်ရန်',
+        'Second photo added': 'ဒုတိယဓာတ်ပုံ ထည့်ပြီးပါပြီ',
+        'Remove': 'ဖယ်ရှားရန်',
+        'Photo Frame': 'ဓာတ်ပုံဘောင်ပုံစံ',
+        'Choose a crop shape or use your photo as a full-card background.': 'ဖြတ်တောက်ပုံစံကို ရွေးပါ သို့မဟုတ် ဓာတ်ပုံကို ကတ်နောက်ခံအပြည့်အဖြစ် သုံးပါ။',
+        'Photo frame shape': 'ဓာတ်ပုံဘောင်ပုံစံ',
+        'Full Page': 'ကတ်နောက်ခံအပြည့်',
+        'Arch': 'ခုံးပုံ',
+        'Circle': 'စက်ဝိုင်း',
+        'Oval': 'ဘဲဥပုံ',
+        'Diamond': 'စိန်ပုံ',
+        'Hexagon': 'ဆဋ္ဌဂံပုံ',
+        'Polaroid': 'ပိုလာရွိုက်ပုံ',
+        'Rounded': 'အဝိုင်းထောင့်',
+        'Move preview': 'အစမ်းကြည့်ကတ်ကို ရွှေ့ရန်',
+        'Drag to move the live preview, or use arrow keys': 'အစမ်းကြည့်ကတ်ကို ဆွဲရွှေ့ပါ သို့မဟုတ် မြှားခလုတ်များသုံးပါ',
+        'Drag to move, or use arrow keys': 'ဆွဲရွှေ့ပါ သို့မဟုတ် မြှားခလုတ်များသုံးပါ',
+        'Floating live card preview': 'ရွှေ့ပြောင်းနိုင်သော ကတ်အစမ်းကြည့်ရန်',
+        'Open larger live card preview': 'ကတ်အစမ်းကြည့်ရန် အကြီးချဲ့ပါ',
+        'Close card preview': 'ကတ်အစမ်းကြည့်ရန် ပိတ်ပါ',
+        'Close': 'ပိတ်ရန်',
+        'Tap to enlarge': 'အကြီးချဲ့ရန် နှိပ်ပါ',
+        'Your live card': 'သင့်ကတ်အစမ်းကြည့်ရန်',
+        'Updates as you customize.': 'ပြင်ဆင်သည်နှင့်အမျှ ပြောင်းလဲပါမည်။',
+        'MerryCard — Christmas Wish Card Generator': 'MerryCard — ခရစ္စမတ်ဆုတောင်းကတ် ဖန်တီးရန်',
+        'MerryCard — Crafted for warm Christmas wishes & scripture. Everything stays privately on your device.': 'MerryCard — ခရစ္စမတ်ဆုမွန်နှင့် ကျမ်းစာပိုဒ်ကတ်များ။ သင့်အချက်အလက်များကို စက်တွင်းတွင်သာ သီးသန့်ထားရှိပါသည်။',
+        'Jolly Santa': 'ပျော်ရွှင်သော ဆန်တာ',
+        'Merry Elf': 'ပျော်ရွှင်သော အယ်လ်ဖ်',
+        'Snowman Friend': 'နှင်းလူမိတ်ဆွေ',
+        'Rudy the Reindeer': 'သမင်နီ ရူဒီ',
+        'Penguin Pal': 'ပင်ဂွင်းမိတ်ဆွေ',
+        'Gingerbread Pal': 'ဂျင်းပေါင်မုန့်မိတ်ဆွေ',
+        'Twinkle Tree': 'တောက်ပသော သစ်ပင်',
+        'Polar Bear Hug': 'ဝင်ရိုးစွန်းဝက်ဝံပွေ့ဖက်မှု',
+        'Cozy Snowy Cabin': 'နွေးထွေးသော နှင်းအိမ်လေး',
+        'Nativity Star': 'ဖွားမြင်ခြင်းကြယ်',
+        'Christmas Angel': 'ခရစ္စမတ်နတ်သမီး',
+        'Candy Cane Cheer': 'သကြားလုံးတုတ်ပျော်ရွှင်မှု',
+        'Snow Globe': 'နှင်းကမ္ဘာလုံး',
+        'Winter Cardinal': 'ဆောင်းရာသီကာဒီနယ်ငှက်',
+        'Holly Wreath': 'ဟော်လီပန်းခွေ',
+        'Gift Surprise': 'လက်ဆောင်အံ့အားသင့်မှု',
+        'Carolers Singing': 'ခရစ္စမတ်သီချင်းဆိုသူများ',
+        'Guiding Star': 'လမ်းပြကြယ်',
+        'Gingerbread House': 'ဂျင်းပေါင်မုန့်အိမ်',
+        'Santa’s Sleigh Ride': 'ဆန်တာ၏ စွတ်ဖားခရီး',
+        'Please select a valid image file.': 'မှန်ကန်သော ဓာတ်ပုံဖိုင်ကို ရွေးချယ်ပါ။',
+        'Photo added. Choose a composition or frame below.': 'ဓာတ်ပုံထည့်ပြီးပါပြီ။ အောက်တွင် နေရာချထားပုံ သို့မဟုတ် ဘောင်ပုံစံကို ရွေးပါ။',
+        'Second collage photo added.': 'တွဲဖက်ဓာတ်ပုံ ဒုတိယပုံ ထည့်ပြီးပါပြီ။',
+        'Could not read the selected photo.': 'ရွေးထားသောဓာတ်ပုံကို ဖတ်၍မရပါ။',
+        'Wish starter applied': 'ဆုမွန်နမူနာကို ထည့်ပြီးပါပြီ',
+        'Could not load that Christmas picture. Please try another.': 'ထိုခရစ္စမတ်ပုံကို ဖွင့်၍မရပါ။ အခြားပုံတစ်ပုံကို စမ်းကြည့်ပါ။',
+        'Photos removed': 'ဓာတ်ပုံများ ဖယ်ရှားပြီးပါပြီ',
+        'Second photo removed': 'ဒုတိယဓာတ်ပုံ ဖယ်ရှားပြီးပါပြီ',
+        'Sample Christmas card loaded': 'ခရစ္စမတ်ကတ် နမူနာကို ဖွင့်ပြီးပါပြီ',
+        'Card fields cleared': 'ကတ်အချက်အလက်များ ရှင်းလင်းပြီးပါပြီ',
+        'Creating PNG...': 'PNG ဖန်တီးနေသည်...',
+        'Christmas card downloaded!': 'ခရစ္စမတ်ကတ် ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ။',
+        'Preparing...': 'ပြင်ဆင်နေသည်...',
+        'Card shared!': 'ကတ်မျှဝေပြီးပါပြီ။',
+        'Card saved — attach it in WhatsApp or Messages!': 'ကတ်သိမ်းပြီးပါပြီ — WhatsApp သို့မဟုတ် Messages တွင် ပူးတွဲပို့နိုင်ပါပြီ။',
+        'Could not share right now. Try Download PNG.': 'ယခုမျှဝေ၍မရပါ။ PNG ဒေါင်းလုဒ်လုပ်ကြည့်ပါ။',
+        'Could not export image.': 'ပုံဖိုင်ဖန်တီး၍မရပါ။',
+        'Image export library is still loading. Please try again.': 'ပုံဖိုင်ဖန်တီးမှုကို ဖွင့်နေဆဲဖြစ်သည်။ ထပ်မံကြိုးစားပါ။',
+        'Failed to generate image.': 'ပုံဖိုင်ဖန်တီး၍မရပါ။'
       };
 
       function createHolidayPicture(colorTop, colorBottom, artwork) {
@@ -1342,6 +1579,7 @@
         theme: 'holly',
         graphic: 'holly',
         aspect: 'portrait',      // 'portrait' | 'postcard'
+        cardMode: 'greeting',    // 'greeting' | 'scripture'
         greeting: 'Merry Christmas',
         to: 'Dearest Maya & Family',
         wish: WISH_PRESETS.cozy,
@@ -1350,17 +1588,22 @@
         bibleText: BIBLE_PRESETS.luke2_11.text,
         bibleRef: BIBLE_PRESETS.luke2_11.ref,
         photo: '',
+        secondaryPhoto: '',
         photoPreset: '',
-        frame: 'full'            // 'full' | 'arch' | 'circle' | 'polaroid' | 'rounded'
+        frame: 'full',           // Photo crop/frame style
+        photoLayout: 'classic'   // 'classic' | 'top' | 'split' | 'header' | 'collage'
       };
 
       let state = { ...SAMPLE_STATE };
       let snowEnabled = true;
+      let currentLanguage = 'en';
 
       // DOM Elements
       const snowLayer = document.getElementById('snow-layer');
       const toggleSnowBtn = document.getElementById('toggle-snow-btn');
       const snowLabel = document.getElementById('snow-label');
+      const languageToggle = document.getElementById('language-toggle');
+      const languageToggleLabel = document.getElementById('language-toggle-label');
 
       const cardEl = document.getElementById('christmas-card');
       const ratioPortraitBtn = document.getElementById('ratio-portrait-btn');
@@ -1383,6 +1626,7 @@
 
       const themeBtns = document.querySelectorAll('[data-theme]');
       const graphicBtns = document.querySelectorAll('[data-graphic]');
+      const cardModeBtns = document.querySelectorAll('[data-card-mode]');
 
       const bibleToggle = document.getElementById('bible-toggle');
       const bibleToggleLabel = document.getElementById('bible-toggle-label');
@@ -1401,11 +1645,17 @@
 
       const photoDropzone = document.getElementById('photo-dropzone');
       const photoInput = document.getElementById('photo-input');
+      const secondPhotoInput = document.getElementById('second-photo-input');
       const photoThumb = document.getElementById('photo-thumb');
+      const secondPhotoThumb = document.getElementById('second-photo-thumb');
+      const secondPhotoPreviewWrap = document.getElementById('second-photo-preview-wrap');
+      const collagePhotoControls = document.getElementById('collage-photo-controls');
       const photoIcon = document.getElementById('photo-icon');
       const removePhotoBtn = document.getElementById('remove-photo-btn');
+      const removeSecondPhotoBtn = document.getElementById('remove-second-photo-btn');
       const readyPhotoGallery = document.getElementById('ready-photo-gallery');
       const frameBtns = document.querySelectorAll('[data-frame]');
+      const photoLayoutBtns = document.querySelectorAll('[data-photo-layout]');
       const toastContainer = document.getElementById('toast-container');
       const mobilePreviewDock = document.getElementById('mobile-preview-dock');
       const mobilePreviewDragHandle = document.getElementById('mobile-preview-drag-handle');
@@ -1419,6 +1669,92 @@
       let previousBodyOverflow = '';
       let mobilePreviewDragPointerId = null;
       let mobilePreviewDragOffset = { x: 0, y: 0 };
+
+      const ENGLISH_BY_MYANMAR = Object.create(null);
+      Object.keys(MYANMAR_TRANSLATIONS).forEach((english) => {
+        ENGLISH_BY_MYANMAR[MYANMAR_TRANSLATIONS[english]] = english;
+      });
+      const originalTextNodes = new WeakMap();
+      const originalAttributes = new WeakMap();
+      const LANGUAGE_SKIP_SELECTOR = '#christmas-card, #mobile-preview-mini-card, #mobile-preview-dialog-card, #toast-container, script, style, [data-verse-preset]';
+
+      function interfaceText(english) {
+        return currentLanguage === 'my' ? (MYANMAR_TRANSLATIONS[english] || english) : english;
+      }
+
+      function isLanguageExcluded(element) {
+        return Boolean(element && (element.matches(LANGUAGE_SKIP_SELECTOR) || element.closest(LANGUAGE_SKIP_SELECTOR)));
+      }
+
+      function applyInterfaceLanguage() {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let textNode;
+        while ((textNode = walker.nextNode())) {
+          if (isLanguageExcluded(textNode.parentElement)) continue;
+          const currentText = textNode.nodeValue;
+          const currentTrimmed = currentText.trim();
+          if (!currentTrimmed) continue;
+
+          let original = originalTextNodes.get(textNode);
+          if (!original) {
+            const english = ENGLISH_BY_MYANMAR[currentTrimmed] || currentTrimmed;
+            const start = currentText.indexOf(currentTrimmed);
+            original = `${currentText.slice(0, start)}${english}${currentText.slice(start + currentTrimmed.length)}`;
+            originalTextNodes.set(textNode, original);
+          }
+
+          const trimmedOriginal = original.trim();
+          const leading = original.slice(0, original.indexOf(trimmedOriginal));
+          const trailing = original.slice(original.indexOf(trimmedOriginal) + trimmedOriginal.length);
+          textNode.nodeValue = `${leading}${interfaceText(trimmedOriginal)}${trailing}`;
+        }
+
+        document.body.querySelectorAll('*').forEach((element) => {
+          if (isLanguageExcluded(element)) return;
+          const attributes = ['aria-label', 'placeholder', 'title', 'alt'];
+          let originals = originalAttributes.get(element);
+          if (!originals) {
+            originals = Object.create(null);
+            originalAttributes.set(element, originals);
+          }
+
+          attributes.forEach((attribute) => {
+            if (!element.hasAttribute(attribute)) return;
+            const currentValue = element.getAttribute(attribute);
+            if (!Object.prototype.hasOwnProperty.call(originals, attribute)) {
+              originals[attribute] = ENGLISH_BY_MYANMAR[currentValue] || currentValue;
+            }
+            element.setAttribute(attribute, interfaceText(originals[attribute]));
+          });
+        });
+
+        document.documentElement.lang = currentLanguage;
+        document.title = interfaceText('MerryCard — Christmas Wish Card Generator');
+        languageToggleLabel.textContent = currentLanguage === 'my' ? 'English' : 'မြန်မာ';
+        languageToggle.setAttribute(
+          'aria-label',
+          interfaceText(currentLanguage === 'my' ? 'Switch interface language to English' : 'Switch interface language to Myanmar')
+        );
+        snowLabel.textContent = interfaceText(snowEnabled ? 'Snow: On' : 'Snow: Off');
+        bibleToggleLabel.textContent = interfaceText(state.showBible ? 'Show' : 'Hidden');
+      }
+
+      function setInterfaceLanguage(language) {
+        currentLanguage = language;
+        applyInterfaceLanguage();
+      }
+
+      function localizedToast(message) {
+        if (currentLanguage !== 'my') return message;
+        if (MYANMAR_TRANSLATIONS[message]) return MYANMAR_TRANSLATIONS[message];
+        const addedVerse = /^Added (.+)$/.exec(message);
+        if (addedVerse) return `${addedVerse[1]} ထည့်ပြီးပါပြီ။`;
+        const addedPicture = /^(.+) added\. Customize its theme in Design\.$/.exec(message);
+        if (addedPicture) {
+          return `${interfaceText(addedPicture[1])} ထည့်ပြီးပါပြီ။ ဒီဇိုင်းကဏ္ဍတွင် အရောင်အပြင်အဆင်ကို ပြင်ဆင်နိုင်ပါသည်။`;
+        }
+        return message;
+      }
 
       // Utility: Safe HTML escaping
       function escapeHtml(str) {
@@ -1445,6 +1781,7 @@
 
       // Utility: Toast notification
       function showToast(message, type = 'success') {
+        message = localizedToast(message);
         const toast = document.createElement('div');
         const bg = type === 'error' ? 'bg-crimson text-white' : 'bg-ink text-white';
         toast.className = `toast-enter pointer-events-auto rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2.5 ${bg}`;
@@ -1901,7 +2238,7 @@
           }
         }[state.theme];
 
-        const isFullPhoto = Boolean(state.photo && state.frame === 'full');
+        const isFullPhoto = Boolean(state.photo && state.frame === 'full' && state.photoLayout === 'classic');
 
         if (isFullPhoto) {
           themeTokens.innerCard = 'bg-black/10';
@@ -1938,6 +2275,14 @@
             </div>
           `
           : '';
+        const verseContent = state.showBible && (bibleText || bibleRef)
+          ? `
+            <div class="w-full rounded-2xl border px-5 py-5 sm:px-7 sm:py-7 ${themeTokens.bibleBox} ${photoBibleClass}">
+              <p class="font-serif italic text-base sm:text-xl leading-relaxed ${themeTokens.bibleText} ${photoCopyClass}">${bibleText ? `“${bibleText}”` : ''}</p>
+              ${bibleRef ? `<p class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] mt-3 ${themeTokens.bibleRef} ${photoCopyClass}">— ${bibleRef}</p>` : ''}
+            </div>
+          `
+          : `<p class="text-xs sm:text-sm ${themeTokens.mutedText} ${photoCopyClass}">Add a verse in the Wish &amp; Bible section to complete your card.</p>`;
 
         // Photo or Graphic Emblem
         let visualBlock = '';
@@ -1945,9 +2290,14 @@
           if (isFullPhoto) {
             visualBlock = '';
           } else {
-          const sizeClass = isPostcard
-            ? (state.frame === 'circle' ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-28 h-32 sm:w-32 sm:h-36')
-            : (state.frame === 'circle' ? 'w-24 h-24 sm:w-28 sm:h-28' : 'w-28 h-28 sm:w-32 sm:h-32');
+          const isSquareFrame = ['circle', 'diamond', 'hexagon'].includes(state.frame);
+          const sizeClass = isSquareFrame
+            ? 'w-24 h-24 sm:w-28 sm:h-28'
+            : state.frame === 'oval'
+              ? (isPostcard ? 'w-28 h-32 sm:w-32 sm:h-36' : 'w-24 h-32 sm:w-28 sm:h-36')
+              : isPostcard
+                ? 'w-28 h-32 sm:w-32 sm:h-36'
+                : 'w-28 h-28 sm:w-32 sm:h-32';
 
           if (state.frame === 'polaroid') {
             visualBlock = `
@@ -1971,6 +2321,121 @@
         const photoBackground = isFullPhoto
           ? `<img src="${state.photo}" alt="" class="photo-full-cover" /><div class="photo-full-shade"></div><div class="photo-full-theme-tint"></div>`
           : '';
+
+        if (state.photo && state.photoLayout !== 'classic') {
+          const photoShapeClass = ['arch', 'circle', 'oval', 'diamond', 'hexagon', 'rounded'].includes(state.frame)
+            ? `frame-${state.frame}`
+            : 'rounded-xl';
+          const layoutPhoto = (source, classes, alt) => `
+            <div class="relative ${photoShapeClass} ${themeTokens.photoRing} ${classes} overflow-hidden bg-black/10">
+              <img src="${source}" alt="${alt}" class="h-full w-full object-cover" />
+            </div>
+          `;
+          const layoutHeading = `
+            <div class="relative z-10 text-center">
+              <h1 class="font-script text-3xl sm:text-4xl leading-none ${themeTokens.greetingColor}">${greeting}</h1>
+              <div class="card-flourish ${themeTokens.accentText}"><span>✦</span></div>
+            </div>
+          `;
+          const layoutMessage = state.cardMode === 'scripture'
+            ? `<div class="relative z-10 w-full max-w-[390px]">${verseContent}</div>`
+            : `
+              <div class="relative z-10 w-full max-w-[390px] space-y-2 text-center">
+                <div class="${photoMessageClass}">
+                  <p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.accentText}">To ${toText},</p>
+                  <p class="font-serif text-xs sm:text-sm leading-relaxed ${themeTokens.bodyText} whitespace-pre-line break-words">${wishText}</p>
+                </div>
+                ${bibleBlock}
+              </div>
+            `;
+          const layoutSignature = state.from.trim()
+            ? `<div class="relative z-10 w-full text-center"><div class="w-10 h-px ${themeTokens.divider} mx-auto mb-1"></div><p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.mutedText}">${fromText}</p></div>`
+            : '';
+          const secondPhoto = state.secondaryPhoto
+            ? layoutPhoto(state.secondaryPhoto, 'h-24 sm:h-32 w-full', 'Second Christmas photo')
+            : `<div class="h-24 sm:h-32 w-full rounded-xl border-2 border-dashed border-[#D4AF37]/50 bg-black/5 flex items-center justify-center px-2 text-center text-xl font-semibold ${themeTokens.mutedText}" aria-hidden="true">+</div>`;
+          let composition;
+
+          if (state.photoLayout === 'top') {
+            composition = `
+              <div class="relative z-10 flex h-full w-full flex-col items-center gap-3 p-3.5 sm:p-4">
+                ${layoutPhoto(state.photo, 'h-28 sm:h-40 w-full', 'Christmas photo')}
+                ${layoutHeading}
+                ${layoutMessage}
+                ${layoutSignature}
+              </div>
+            `;
+          } else if (state.photoLayout === 'split') {
+            composition = `
+              <div class="relative z-10 grid h-full w-full grid-cols-[2fr_3fr] items-center gap-2 p-3 sm:gap-4 sm:p-4">
+                ${layoutPhoto(state.photo, 'h-full min-h-0 w-full', 'Christmas photo')}
+                <div class="flex min-w-0 flex-col items-center justify-center gap-3 overflow-y-auto py-2">
+                  ${layoutHeading}
+                  ${layoutMessage}
+                  ${layoutSignature}
+                </div>
+              </div>
+            `;
+          } else if (state.photoLayout === 'header') {
+            composition = `
+              <div class="relative z-10 flex h-full w-full flex-col items-center gap-3 p-3.5 sm:p-4">
+                <div class="relative ${photoShapeClass} ${themeTokens.photoRing} h-24 sm:h-32 w-full overflow-hidden">
+                  <img src="${state.photo}" alt="Christmas photo" class="h-full w-full object-cover" />
+                  <div class="absolute inset-0 bg-black/35"></div>
+                  <div class="absolute inset-0 flex items-center justify-center px-3 text-center">
+                    <h1 class="font-script text-3xl sm:text-4xl leading-none text-white drop-shadow-lg">${greeting}</h1>
+                  </div>
+                </div>
+                ${layoutMessage}
+                ${layoutSignature}
+              </div>
+            `;
+          } else {
+            composition = `
+              <div class="relative z-10 flex h-full w-full flex-col items-center gap-3 p-3.5 sm:p-4">
+                <div class="grid w-full grid-cols-2 gap-2">
+                  ${layoutPhoto(state.photo, 'h-24 sm:h-32 w-full', 'First Christmas photo')}
+                  ${secondPhoto}
+                </div>
+                ${layoutHeading}
+                ${layoutMessage}
+                ${layoutSignature}
+              </div>
+            `;
+          }
+
+          cardEl.innerHTML = `
+            <div class="card-inner-frame relative h-full w-full overflow-hidden rounded-xl border ${themeTokens.outerBorder} ${themeTokens.innerCard}">
+              ${getGraphicOverlaySVG(state.graphic, themeTokens)}
+              ${composition}
+            </div>
+          `;
+          syncMobileCardPreview();
+          return;
+        }
+
+        if (state.cardMode === 'scripture') {
+          cardEl.innerHTML = `
+            <div class="relative z-10 h-full w-full p-3.5 sm:p-4 flex">
+              ${photoBackground}
+              <div class="card-inner-frame relative w-full h-full rounded-xl border ${themeTokens.outerBorder} ${themeTokens.innerCard} px-5 py-5 sm:px-8 sm:py-7 flex flex-col items-center justify-between text-center gap-3 overflow-hidden">
+                ${overlayGraphics}
+                <div class="relative z-10 pt-1">
+                  <h1 class="font-script text-3xl sm:text-4xl leading-none ${themeTokens.greetingColor} ${photoCopyClass}">${greeting}</h1>
+                  <div class="card-flourish ${themeTokens.accentText} ${photoFlourishClass}"><span>✦</span></div>
+                </div>
+                <div class="relative z-10">${visualBlock}</div>
+                <div class="relative z-10 w-full max-w-[390px]">${verseContent}</div>
+                <div class="relative z-10 w-full flex flex-col items-center gap-1">
+                  <div class="w-10 h-px ${themeTokens.divider}"></div>
+                  ${state.from.trim() ? `<p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.mutedText} ${photoCopyClass} break-words">${fromText}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+          syncMobileCardPreview();
+          return;
+        }
 
         // Card Layout: Postcard 3:2 vs Portrait 4:5
         if (isPostcard) {
@@ -2170,11 +2635,19 @@
         charCounter.textContent = `${state.wish.length} / 240`;
 
         bibleToggle.checked = state.showBible;
-        bibleToggleLabel.textContent = state.showBible ? 'Show' : 'Hidden';
+        bibleToggleLabel.textContent = interfaceText(state.showBible ? 'Show' : 'Hidden');
         bibleFieldsWrap.classList.toggle('opacity-45', !state.showBible);
         bibleFieldsWrap.classList.toggle('pointer-events-none', !state.showBible);
         bibleTextInput.value = state.bibleText;
         bibleRefInput.value = state.bibleRef;
+        collagePhotoControls.classList.toggle('hidden', state.photoLayout !== 'collage');
+        if (state.secondaryPhoto) {
+          secondPhotoThumb.src = state.secondaryPhoto;
+          secondPhotoPreviewWrap.classList.remove('hidden');
+        } else {
+          secondPhotoThumb.src = '';
+          secondPhotoPreviewWrap.classList.add('hidden');
+        }
 
         if (state.photo) {
           photoThumb.src = state.photo;
@@ -2205,6 +2678,16 @@
           btn.classList.toggle('bg-white', !active);
         });
 
+        cardModeBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-card-mode') === state.cardMode;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('border-pine', active);
+          btn.classList.toggle('bg-pine/[0.05]', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('border-[#E5D9C8]', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+
         graphicBtns.forEach((btn) => {
           const active = btn.getAttribute('data-graphic') === state.graphic;
           btn.classList.toggle('border-pine', active);
@@ -2215,6 +2698,17 @@
 
         frameBtns.forEach((btn) => {
           const active = btn.getAttribute('data-frame') === state.frame;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('border-pine', active);
+          btn.classList.toggle('bg-pine/[0.05]', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('border-[#E5D9C8]', !active);
+          btn.classList.toggle('bg-white', !active);
+        });
+
+        photoLayoutBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-photo-layout') === state.photoLayout;
+          btn.setAttribute('aria-pressed', String(active));
           btn.classList.toggle('border-pine', active);
           btn.classList.toggle('bg-pine/[0.05]', active);
           btn.classList.toggle('font-bold', active);
@@ -2246,19 +2740,24 @@
       }
 
       // Photo file reader
-      function handlePhotoFile(file) {
+      function handlePhotoFile(file, isSecondary = false) {
         if (!file || !file.type.startsWith('image/')) {
           showToast('Please select a valid image file.', 'error');
           return;
         }
         const reader = new FileReader();
         reader.onload = (e) => {
-          state.photo = e.target.result;
-          state.photoPreset = '';
-          setActiveTab('design');
+          if (isSecondary) {
+            state.secondaryPhoto = e.target.result;
+            state.photoLayout = 'collage';
+          } else {
+            state.photo = e.target.result;
+            state.photoPreset = '';
+          }
+          setActiveTab('photo');
           syncInputsFromState();
           renderCard();
-          showToast('Photo added. Choose a color theme or graphic in Design.');
+          showToast(isSecondary ? 'Second collage photo added.' : 'Photo added. Choose a composition or frame below.');
         };
         reader.onerror = () => showToast('Could not read the selected photo.', 'error');
         reader.readAsDataURL(file);
@@ -2299,12 +2798,23 @@
       // EVENT LISTENERS
       // =========================================
       tabBtns.forEach((btn) => btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab'))));
+      languageToggle.addEventListener('click', () => {
+        setInterfaceLanguage(currentLanguage === 'en' ? 'my' : 'en');
+      });
+
+      cardModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cardMode = btn.getAttribute('data-card-mode');
+          syncInputsFromState();
+          renderCard();
+        });
+      });
 
       toggleSnowBtn.addEventListener('click', () => {
         snowEnabled = !snowEnabled;
         snowLayer.style.opacity = snowEnabled ? '1' : '0';
         toggleSnowBtn.setAttribute('aria-pressed', String(snowEnabled));
-        snowLabel.textContent = snowEnabled ? 'Snow: On' : 'Snow: Off';
+        snowLabel.textContent = interfaceText(snowEnabled ? 'Snow: On' : 'Snow: Off');
       });
 
       ratioPortraitBtn.addEventListener('click', () => { state.aspect = 'portrait'; syncInputsFromState(); renderCard(); });
@@ -2387,9 +2897,10 @@
           return;
         }
         state.photo = holidayArtDataUrl(preset.svg);
+        state.secondaryPhoto = '';
         state.photoPreset = preset.id;
         state.frame = 'rounded';
-        setActiveTab('design');
+        setActiveTab('photo');
         syncInputsFromState();
         renderCard();
         showToast(`${preset.title} added. Customize its theme in Design.`);
@@ -2403,6 +2914,10 @@
         if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
         photoInput.value = '';
       });
+      secondPhotoInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0], true);
+        secondPhotoInput.value = '';
+      });
       ['dragenter', 'dragover'].forEach((evt) => {
         photoDropzone.addEventListener(evt, (e) => { e.preventDefault(); photoDropzone.classList.add('dropzone-active'); });
       });
@@ -2415,15 +2930,33 @@
 
       removePhotoBtn.addEventListener('click', () => {
         state.photo = '';
+        state.secondaryPhoto = '';
         state.photoPreset = '';
         syncInputsFromState();
         renderCard();
-        showToast('Photo removed');
+        showToast('Photos removed');
+      });
+
+      removeSecondPhotoBtn.addEventListener('click', () => {
+        state.secondaryPhoto = '';
+        syncInputsFromState();
+        renderCard();
+        showToast('Second photo removed');
       });
 
       frameBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           state.frame = btn.getAttribute('data-frame');
+          if (state.frame === 'full') state.photoLayout = 'classic';
+          syncInputsFromState();
+          renderCard();
+        });
+      });
+
+      photoLayoutBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.photoLayout = btn.getAttribute('data-photo-layout');
+          if (state.photoLayout !== 'classic' && state.frame === 'full') state.frame = 'rounded';
           syncInputsFromState();
           renderCard();
         });
@@ -2445,6 +2978,7 @@
         state.bibleText = '';
         state.bibleRef = '';
         state.photo = '';
+        state.secondaryPhoto = '';
         state.photoPreset = '';
         syncInputsFromState();
         renderCard();
@@ -2454,7 +2988,7 @@
       // Download PNG, Share & Print
       downloadPngBtn.addEventListener('click', async () => {
         downloadPngBtn.disabled = true;
-        downloadBtnText.textContent = 'Creating PNG...';
+        downloadBtnText.textContent = interfaceText('Creating PNG...');
         try {
           const blob = await captureCardBlob();
           triggerBlobDownload(blob);
@@ -2463,13 +2997,13 @@
           showToast(err.message || 'Could not export image.', 'error');
         } finally {
           downloadPngBtn.disabled = false;
-          downloadBtnText.textContent = 'Download PNG';
+          downloadBtnText.textContent = interfaceText('Download PNG');
         }
       });
 
       shareCardBtn.addEventListener('click', async () => {
         shareCardBtn.disabled = true;
-        shareBtnText.textContent = 'Preparing...';
+        shareBtnText.textContent = interfaceText('Preparing...');
         try {
           const blob = await captureCardBlob();
           const file = new File([blob], 'christmas-wish-card.png', { type: 'image/png' });
@@ -2488,7 +3022,7 @@
           if (err && err.name !== 'AbortError') showToast('Could not share right now. Try Download PNG.', 'error');
         } finally {
           shareCardBtn.disabled = false;
-          shareBtnText.textContent = 'Share Card';
+          shareBtnText.textContent = interfaceText('Share Card');
         }
       });
 
@@ -2519,6 +3053,7 @@
       syncInputsFromState();
       renderCard();
       initializeMobilePreviewVisibility();
+      setInterfaceLanguage('en');
     })();
   </script>
 </body>
