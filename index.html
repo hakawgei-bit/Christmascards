@@ -231,6 +231,24 @@
       z-index: 0;
     }
 
+    .photo-pan-image {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .photo-pan-image:active {
+      cursor: grabbing;
+    }
+
+    .photo-pan-background {
+      cursor: grab;
+    }
+
+    .photo-pan-background:active {
+      cursor: grabbing;
+    }
+
     .photo-full-shade {
       position: absolute;
       inset: 0;
@@ -889,6 +907,11 @@
               <div id="ready-photo-gallery" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Ready-to-use Christmas pictures"></div>
             </div>
 
+            <div class="flex items-center justify-between gap-3">
+              <p id="photo-position-hint" class="hidden text-[11px] text-ink/60">Drag the photo in the card preview to adjust its position. Use arrow keys when focused.</p>
+              <button type="button" id="reset-photo-position-btn" class="hidden shrink-0 rounded-lg border border-[#E5D9C8] px-2.5 py-1.5 text-[11px] font-semibold text-ink/70 hover:bg-ivory transition">Reset position</button>
+            </div>
+
             <div>
               <p class="text-xs font-semibold text-ink/75 mb-2">Photo Composition</p>
               <p class="text-[11px] text-ink/55 mb-2">Choose where your photo sits in the card.</p>
@@ -1152,6 +1175,9 @@
         'Ready-to-use Christmas pictures': 'အသင့်သုံး ခရစ္စမတ်ပုံများ',
         'Original Art': 'မူရင်းအနုပညာပုံများ',
         'Choose a Christmas character or festive scene, or use your own photo.': 'ခရစ္စမတ်ဇာတ်ကောင် သို့မဟုတ် ပွဲတော်မြင်ကွင်းကို ရွေးပါ၊ သို့မဟုတ် ကိုယ်ပိုင်ဓာတ်ပုံသုံးပါ။',
+        'Drag the photo in the card preview to adjust its position. Use arrow keys when focused.': 'ဓာတ်ပုံနေရာပြောင်းရန် ကတ်အစမ်းကြည့်ထဲတွင် ဆွဲရွှေ့ပါ။ ရွေးချယ်ထားချိန်တွင် မြှားခလုတ်များကိုလည်း သုံးနိုင်သည်။',
+        'Drag photo to adjust position': 'ဓာတ်ပုံနေရာပြောင်းရန် ဆွဲရွှေ့ပါ',
+        'Reset position': 'နေရာပြန်ထားရန်',
         'Photo Composition': 'ဓာတ်ပုံနေရာချထားပုံ',
         'Choose where your photo sits in the card.': 'ကတ်ထဲတွင် ဓာတ်ပုံထားမည့်နေရာကို ရွေးပါ။',
         'Photo composition': 'ဓာတ်ပုံနေရာချထားပုံ',
@@ -1207,6 +1233,12 @@
         'Guiding Star': 'လမ်းပြကြယ်',
         'Gingerbread House': 'ဂျင်းပေါင်မုန့်အိမ်',
         'Santa’s Sleigh Ride': 'ဆန်တာ၏ စွတ်ဖားခရီး',
+        'Wise Men Journey': 'ပညာရှိတို့၏ ခရီးစဉ်',
+        'Holy Family': 'သန့်ရှင်းသော မိသားစု',
+        'Christmas Chapel': 'ခရစ္စမတ်ဘုရားကျောင်း',
+        'Cozy Fireplace': 'နွေးထွေးသော မီးဖို',
+        'Presents Under the Tree': 'သစ်ပင်အောက်ရှိ လက်ဆောင်များ',
+        'Snowy Christmas Village': 'နှင်းဖုံးခရစ္စမတ်ရွာ',
         'Please select a valid image file.': 'မှန်ကန်သော ဓာတ်ပုံဖိုင်ကို ရွေးချယ်ပါ။',
         'Photo added. Choose a composition or frame below.': 'ဓာတ်ပုံထည့်ပြီးပါပြီ။ အောက်တွင် နေရာချထားပုံ သို့မဟုတ် ဘောင်ပုံစံကို ရွေးပါ။',
         'Second collage photo added.': 'တွဲဖက်ဓာတ်ပုံ ဒုတိယပုံ ထည့်ပြီးပါပြီ။',
@@ -1571,6 +1603,109 @@
             <path d="M140 107L145 119L158 120L148 128L152 141L140 134L129 141L132 128L122 120L135 119Z" fill="#F4D47B" />
             <circle cx="47" cy="65" r="2.5" fill="#FFF8EA" /><circle cx="114" cy="73" r="2" fill="#FFF8EA" /><circle cx="32" cy="105" r="2" fill="#FFF8EA" />
           `)
+        },
+        {
+          id: 'wise-men',
+          title: 'Wise Men Journey',
+          svg: createHolidayPicture('#29385F', '#66547B', `
+            <path d="M90 34L96 52L115 54L101 66L105 84L90 74L75 84L79 66L65 54L84 52Z" fill="#F8DC8A" />
+            <path d="M36 162Q43 133 65 130Q85 132 89 162Z" fill="#8B4F59" />
+            <path d="M74 162Q77 128 99 128Q120 129 123 162Z" fill="#376B74" />
+            <path d="M108 162Q111 136 132 133Q151 135 155 162Z" fill="#B17A42" />
+            <circle cx="62" cy="104" r="19" fill="#D9A77D" /><circle cx="99" cy="99" r="19" fill="#E2B58B" /><circle cx="132" cy="108" r="19" fill="#C88F6A" />
+            <path d="M43 101L48 82L58 91L70 79L80 102Z" fill="#D8B85E" />
+            <path d="M80 96L85 77L96 86L108 76L118 98Z" fill="#E2C875" />
+            <path d="M114 104L119 86L130 95L143 83L151 107Z" fill="#D8B85E" />
+            <path d="M52 160H74V178H52ZM88 160H108V178H88ZM123 160H143V178H123Z" fill="#E5C36E" stroke="#FFF1CE" stroke-width="2" />
+            <circle cx="56" cy="105" r="2" fill="#493631" /><circle cx="67" cy="105" r="2" fill="#493631" />
+            <circle cx="93" cy="100" r="2" fill="#493631" /><circle cx="104" cy="100" r="2" fill="#493631" />
+            <circle cx="126" cy="109" r="2" fill="#493631" /><circle cx="137" cy="109" r="2" fill="#493631" />
+          `)
+        },
+        {
+          id: 'holy-family',
+          title: 'Holy Family',
+          svg: createHolidayPicture('#34466D', '#9A6B72', `
+            <path d="M37 118L90 69L143 118V131H37Z" fill="#78503E" />
+            <path d="M45 116L90 78L135 116" fill="none" stroke="#E8D4AE" stroke-width="5" stroke-linecap="round" />
+            <circle cx="90" cy="58" r="22" fill="none" stroke="#F8DB88" stroke-width="4" />
+            <path d="M41 151Q44 117 66 112Q84 115 86 149L77 164H44Z" fill="#355B91" />
+            <circle cx="64" cy="106" r="16" fill="#E8B990" />
+            <path d="M47 105Q49 84 66 87Q81 89 81 107Q66 96 47 110Z" fill="#31436F" />
+            <path d="M96 148Q99 116 120 112Q139 115 142 151L133 164H101Z" fill="#A8794E" />
+            <circle cx="119" cy="106" r="16" fill="#DDAA7F" />
+            <path d="M103 104Q106 86 121 89Q137 91 136 107Q120 98 103 110Z" fill="#665046" />
+            <path d="M69 163L90 141L111 163V177H69Z" fill="#C99A58" />
+            <path d="M75 163Q90 151 105 163V177H75Z" fill="#F5E7C7" />
+            <circle cx="90" cy="156" r="10" fill="#F0C990" />
+            <path d="M78 166Q90 174 102 166" fill="none" stroke="#B47752" stroke-width="2" />
+          `)
+        },
+        {
+          id: 'chapel',
+          title: 'Christmas Chapel',
+          svg: createHolidayPicture('#557A91', '#344E70', `
+            <path d="M39 105L90 68L141 105V172H39Z" fill="#E7D7B7" />
+            <path d="M29 106L90 59L151 106L142 115L90 76L38 115Z" fill="#8A514A" />
+            <path d="M82 61V42H98V73" fill="#E7D7B7" />
+            <path d="M90 32V52M81 40H99" stroke="#F5D87D" stroke-width="5" stroke-linecap="round" />
+            <circle cx="90" cy="111" r="16" fill="#4A7994" stroke="#F4D68A" stroke-width="4" />
+            <path d="M90 95V127M74 111H106M79 100L101 122M101 100L79 122" stroke="#F5EBD7" stroke-width="2" />
+            <path d="M72 172V139Q72 125 90 125Q108 125 108 139V172Z" fill="#70483E" />
+            <path d="M51 130H64V148H51ZM116 130H129V148H116Z" fill="#F3D479" stroke="#A6674A" stroke-width="3" />
+            <circle cx="61" cy="128" r="12" fill="none" stroke="#2B7858" stroke-width="4" />
+            <circle cx="119" cy="128" r="12" fill="none" stroke="#2B7858" stroke-width="4" />
+            <circle cx="61" cy="128" r="3" fill="#CE3A48" /><circle cx="119" cy="128" r="3" fill="#CE3A48" />
+          `)
+        },
+        {
+          id: 'fireplace',
+          title: 'Cozy Fireplace',
+          svg: createHolidayPicture('#754D63', '#423B5C', `
+            <path d="M39 99H141V176H39Z" fill="#A65D45" />
+            <path d="M31 91H149V105H31Z" fill="#6D443F" />
+            <path d="M49 117H131V165H49Z" fill="#49353E" />
+            <path d="M58 157Q68 139 77 149Q80 127 92 116Q100 135 106 139Q116 131 122 157Z" fill="#F2A543" />
+            <path d="M75 157Q83 145 88 151Q91 137 98 132Q102 146 110 157Z" fill="#FFE17A" />
+            <path d="M57 89Q69 69 81 89Q69 105 57 89ZM99 89Q111 69 123 89Q111 105 99 89Z" fill="#D74750" />
+            <path d="M90 80V98M81 89H99" stroke="#E8CF82" stroke-width="3" />
+            <circle cx="90" cy="89" r="18" fill="none" stroke="#2E7959" stroke-width="5" />
+            <circle cx="78" cy="81" r="3" fill="#D74750" /><circle cx="102" cy="81" r="3" fill="#D74750" />
+            <path d="M43 176H137" stroke="#E7D4B5" stroke-width="5" stroke-linecap="round" />
+            <path d="M39 111H50M130 111H141M39 126H50M130 126H141M39 141H50M130 141H141" stroke="#D18A63" stroke-width="3" />
+          `)
+        },
+        {
+          id: 'presents',
+          title: 'Presents Under the Tree',
+          svg: createHolidayPicture('#497363', '#2D4D5C', `
+            <path d="M89 42L60 82H73L49 111H67L39 145H139L111 111H129L105 82H118Z" fill="#1E7656" stroke="#E8CB79" stroke-width="2" stroke-linejoin="round" />
+            <path d="M90 34L94 43L104 45L96 51L98 61L90 55L82 61L84 51L76 45L86 43Z" fill="#F6D878" />
+            <circle cx="77" cy="94" r="4" fill="#D94550" /><circle cx="101" cy="108" r="4" fill="#F3D477" />
+            <circle cx="76" cy="126" r="4" fill="#D94550" /><circle cx="105" cy="132" r="4" fill="#F3D477" />
+            <path d="M48 146H88V174H48Z" fill="#C8414D" /><path d="M94 146H135V174H94Z" fill="#4A8B71" />
+            <path d="M63 146H72V174H63ZM110 146H119V174H110Z" fill="#F3D477" />
+            <path d="M68 145Q48 140 52 128Q61 119 68 139Q75 119 84 128Q88 140 68 145Z" fill="#F3D477" />
+            <path d="M114 145Q96 140 100 129Q108 120 114 139Q121 120 130 129Q134 140 114 145Z" fill="#D94550" />
+            <path d="M42 176H140" stroke="#FFF8E8" stroke-width="4" stroke-linecap="round" />
+          `)
+        },
+        {
+          id: 'village',
+          title: 'Snowy Christmas Village',
+          svg: createHolidayPicture('#86B3C9', '#496C8B', `
+            <path d="M19 157L45 132L71 157V184H19Z" fill="#A85F4A" />
+            <path d="M14 157L45 127L76 157L70 162L45 139L20 162Z" fill="#F8F3E8" />
+            <path d="M82 142L111 112L140 142V184H82Z" fill="#E4D2B0" />
+            <path d="M76 143L111 106L146 143L139 149L111 119L83 149Z" fill="#FFF9EC" />
+            <path d="M91 159V145Q91 137 101 137Q111 137 111 145V159Z" fill="#4C687C" />
+            <path d="M121 184V153Q121 145 130 145Q139 145 139 153V184Z" fill="#794B41" />
+            <rect x="31" y="160" width="13" height="13" fill="#F4D77A" /><rect x="53" y="160" width="11" height="13" fill="#F4D77A" />
+            <path d="M155 184V133M145 150L155 132L165 150M147 164L155 147L163 164" fill="#267457" />
+            <path d="M75 184V146M67 158L75 143L83 158M68 171L75 157L82 171" fill="#28785A" />
+            <circle cx="35" cy="72" r="3" fill="#FFF8E8" /><circle cx="126" cy="65" r="2.5" fill="#FFF8E8" />
+            <circle cx="88" cy="86" r="2" fill="#FFF8E8" /><circle cx="154" cy="93" r="2.5" fill="#FFF8E8" />
+          `)
         }
       ];
 
@@ -1589,6 +1724,8 @@
         bibleRef: BIBLE_PRESETS.luke2_11.ref,
         photo: '',
         secondaryPhoto: '',
+        photoPosition: { x: 50, y: 50 },
+        secondaryPhotoPosition: { x: 50, y: 50 },
         photoPreset: '',
         frame: 'full',           // Photo crop/frame style
         photoLayout: 'classic'   // 'classic' | 'top' | 'split' | 'header' | 'collage'
@@ -1653,6 +1790,8 @@
       const photoIcon = document.getElementById('photo-icon');
       const removePhotoBtn = document.getElementById('remove-photo-btn');
       const removeSecondPhotoBtn = document.getElementById('remove-second-photo-btn');
+      const photoPositionHint = document.getElementById('photo-position-hint');
+      const resetPhotoPositionBtn = document.getElementById('reset-photo-position-btn');
       const readyPhotoGallery = document.getElementById('ready-photo-gallery');
       const frameBtns = document.querySelectorAll('[data-frame]');
       const photoLayoutBtns = document.querySelectorAll('[data-photo-layout]');
@@ -1669,6 +1808,7 @@
       let previousBodyOverflow = '';
       let mobilePreviewDragPointerId = null;
       let mobilePreviewDragOffset = { x: 0, y: 0 };
+      let photoPanDrag = null;
 
       const ENGLISH_BY_MYANMAR = Object.create(null);
       Object.keys(MYANMAR_TRANSLATIONS).forEach((english) => {
@@ -1737,6 +1877,11 @@
         );
         snowLabel.textContent = interfaceText(snowEnabled ? 'Snow: On' : 'Snow: Off');
         bibleToggleLabel.textContent = interfaceText(state.showBible ? 'Show' : 'Hidden');
+        [cardEl, mobilePreviewMiniCard, mobilePreviewDialogCard].forEach((preview) => {
+          preview.querySelectorAll('[data-photo-pan]').forEach((image) => {
+            image.setAttribute('aria-label', interfaceText('Drag photo to adjust position'));
+          });
+        });
       }
 
       function setInterfaceLanguage(language) {
@@ -2103,6 +2248,13 @@
         `;
       }
 
+      function photoPanAttributes(photoKey) {
+        const position = photoKey === 'secondary'
+          ? state.secondaryPhotoPosition
+          : state.photoPosition;
+        return `data-photo-pan="${photoKey}" style="object-position: ${position.x}% ${position.y}%" tabindex="0" aria-label="${interfaceText('Drag photo to adjust position')}"`;
+      }
+
       // Render Live Christmas Card
       function renderCard() {
         const isPostcard = state.aspect === 'postcard';
@@ -2239,6 +2391,7 @@
         }[state.theme];
 
         const isFullPhoto = Boolean(state.photo && state.frame === 'full' && state.photoLayout === 'classic');
+        cardEl.classList.toggle('photo-pan-background', isFullPhoto);
 
         if (isFullPhoto) {
           themeTokens.innerCard = 'bg-black/10';
@@ -2302,13 +2455,13 @@
           if (state.frame === 'polaroid') {
             visualBlock = `
               <div class="frame-polaroid w-24 sm:w-28 mx-auto shrink-0 -rotate-1">
-                <img src="${state.photo}" alt="Christmas photo" class="w-full aspect-square object-cover rounded-[2px]" />
+                <img src="${state.photo}" alt="Christmas photo" ${photoPanAttributes('primary')} class="w-full aspect-square object-cover rounded-[2px] photo-pan-image" />
               </div>
             `;
           } else {
             visualBlock = `
               <div class="frame-${state.frame} ${sizeClass} ${themeTokens.photoRing} overflow-hidden mx-auto shrink-0 bg-black/10">
-                <img src="${state.photo}" alt="Christmas photo" class="w-full h-full object-cover" />
+                <img src="${state.photo}" alt="Christmas photo" ${photoPanAttributes('primary')} class="w-full h-full object-cover photo-pan-image" />
               </div>
             `;
           }
@@ -2319,16 +2472,16 @@
 
         const overlayGraphics = getGraphicOverlaySVG(state.graphic, themeTokens);
         const photoBackground = isFullPhoto
-          ? `<img src="${state.photo}" alt="" class="photo-full-cover" /><div class="photo-full-shade"></div><div class="photo-full-theme-tint"></div>`
+          ? `<img src="${state.photo}" alt="" ${photoPanAttributes('primary')} class="photo-full-cover photo-pan-image" /><div class="photo-full-shade"></div><div class="photo-full-theme-tint"></div>`
           : '';
 
         if (state.photo && state.photoLayout !== 'classic') {
           const photoShapeClass = ['arch', 'circle', 'oval', 'diamond', 'hexagon', 'rounded'].includes(state.frame)
             ? `frame-${state.frame}`
             : 'rounded-xl';
-          const layoutPhoto = (source, classes, alt) => `
+          const layoutPhoto = (source, classes, alt, photoKey = 'primary') => `
             <div class="relative ${photoShapeClass} ${themeTokens.photoRing} ${classes} overflow-hidden bg-black/10">
-              <img src="${source}" alt="${alt}" class="h-full w-full object-cover" />
+              <img src="${source}" alt="${alt}" ${photoPanAttributes(photoKey)} class="h-full w-full object-cover photo-pan-image" />
             </div>
           `;
           const layoutHeading = `
@@ -2352,7 +2505,7 @@
             ? `<div class="relative z-10 w-full text-center"><div class="w-10 h-px ${themeTokens.divider} mx-auto mb-1"></div><p class="font-serif italic text-xs sm:text-sm font-semibold ${themeTokens.mutedText}">${fromText}</p></div>`
             : '';
           const secondPhoto = state.secondaryPhoto
-            ? layoutPhoto(state.secondaryPhoto, 'h-24 sm:h-32 w-full', 'Second Christmas photo')
+            ? layoutPhoto(state.secondaryPhoto, 'h-24 sm:h-32 w-full', 'Second Christmas photo', 'secondary')
             : `<div class="h-24 sm:h-32 w-full rounded-xl border-2 border-dashed border-[#D4AF37]/50 bg-black/5 flex items-center justify-center px-2 text-center text-xl font-semibold ${themeTokens.mutedText}" aria-hidden="true">+</div>`;
           let composition;
 
@@ -2380,7 +2533,7 @@
             composition = `
               <div class="relative z-10 flex h-full w-full flex-col items-center gap-3 p-3.5 sm:p-4">
                 <div class="relative ${photoShapeClass} ${themeTokens.photoRing} h-24 sm:h-32 w-full overflow-hidden">
-                  <img src="${state.photo}" alt="Christmas photo" class="h-full w-full object-cover" />
+                  <img src="${state.photo}" alt="Christmas photo" ${photoPanAttributes('primary')} class="h-full w-full object-cover photo-pan-image" />
                   <div class="absolute inset-0 bg-black/35"></div>
                   <div class="absolute inset-0 flex items-center justify-center px-3 text-center">
                     <h1 class="font-script text-3xl sm:text-4xl leading-none text-white drop-shadow-lg">${greeting}</h1>
@@ -2582,6 +2735,94 @@
         );
       }
 
+      function setPhotoPosition(photoKey, x, y) {
+        const position = {
+          x: Math.min(100, Math.max(0, x)),
+          y: Math.min(100, Math.max(0, y))
+        };
+        if (photoKey === 'secondary') {
+          state.secondaryPhotoPosition = position;
+        } else {
+          state.photoPosition = position;
+        }
+        const selector = `[data-photo-pan="${photoKey}"]`;
+        [cardEl, mobilePreviewMiniCard, mobilePreviewDialogCard].forEach((preview) => {
+          preview.querySelectorAll(selector).forEach((image) => {
+            image.style.objectPosition = `${position.x}% ${position.y}%`;
+          });
+        });
+      }
+
+      function handlePhotoPanPointerDown(event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const isFullPhoto = Boolean(state.photo && state.frame === 'full' && state.photoLayout === 'classic');
+        const previewCard = event.currentTarget;
+        const image = event.target.closest('[data-photo-pan]')
+          || (isFullPhoto ? previewCard.querySelector('[data-photo-pan="primary"]') : null);
+        if (!image) return;
+
+        const photoKey = image.getAttribute('data-photo-pan');
+        const position = photoKey === 'secondary'
+          ? state.secondaryPhotoPosition
+          : state.photoPosition;
+        photoPanDrag = {
+          pointerId: event.pointerId,
+          image,
+          photoKey,
+          startX: event.clientX,
+          startY: event.clientY,
+          positionX: position.x,
+          positionY: position.y
+        };
+        image.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      }
+
+      function handlePhotoPanPointerMove(event) {
+        if (!photoPanDrag || event.pointerId !== photoPanDrag.pointerId) return;
+        const { image } = photoPanDrag;
+        if (!image.naturalWidth || !image.naturalHeight) return;
+        const width = image.clientWidth;
+        const height = image.clientHeight;
+        const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+        const overflowX = Math.max(0, image.naturalWidth * scale - width);
+        const overflowY = Math.max(0, image.naturalHeight * scale - height);
+        const nextX = overflowX
+          ? photoPanDrag.positionX - ((event.clientX - photoPanDrag.startX) / overflowX) * 100
+          : photoPanDrag.positionX;
+        const nextY = overflowY
+          ? photoPanDrag.positionY - ((event.clientY - photoPanDrag.startY) / overflowY) * 100
+          : photoPanDrag.positionY;
+        setPhotoPosition(photoPanDrag.photoKey, nextX, nextY);
+      }
+
+      function finishPhotoPan(event) {
+        if (!photoPanDrag || event.pointerId !== photoPanDrag.pointerId) return;
+        if (photoPanDrag.image.hasPointerCapture(event.pointerId)) {
+          photoPanDrag.image.releasePointerCapture(event.pointerId);
+        }
+        photoPanDrag = null;
+      }
+
+      function handlePhotoPanArrowKeys(event) {
+        const image = event.target.closest('[data-photo-pan]');
+        const offsets = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0]
+        };
+        const offset = offsets[event.key];
+        if (!image || !offset) return;
+        event.preventDefault();
+        const photoKey = image.getAttribute('data-photo-pan');
+        const position = photoKey === 'secondary'
+          ? state.secondaryPhotoPosition
+          : state.photoPosition;
+        const step = event.shiftKey ? 10 : 2;
+        setPhotoPosition(photoKey, position.x + offset[0] * step, position.y + offset[1] * step);
+      }
+
       function initializeMobilePreviewVisibility() {
         if ('IntersectionObserver' in window) {
           const observer = new IntersectionObserver((entries) => {
@@ -2640,6 +2881,9 @@
         bibleFieldsWrap.classList.toggle('pointer-events-none', !state.showBible);
         bibleTextInput.value = state.bibleText;
         bibleRefInput.value = state.bibleRef;
+        const hasPhoto = Boolean(state.photo || state.secondaryPhoto);
+        photoPositionHint.classList.toggle('hidden', !hasPhoto);
+        resetPhotoPositionBtn.classList.toggle('hidden', !hasPhoto);
         collagePhotoControls.classList.toggle('hidden', state.photoLayout !== 'collage');
         if (state.secondaryPhoto) {
           secondPhotoThumb.src = state.secondaryPhoto;
@@ -2749,9 +2993,11 @@
         reader.onload = (e) => {
           if (isSecondary) {
             state.secondaryPhoto = e.target.result;
+            state.secondaryPhotoPosition = { x: 50, y: 50 };
             state.photoLayout = 'collage';
           } else {
             state.photo = e.target.result;
+            state.photoPosition = { x: 50, y: 50 };
             state.photoPreset = '';
           }
           setActiveTab('photo');
@@ -2898,6 +3144,8 @@
         }
         state.photo = holidayArtDataUrl(preset.svg);
         state.secondaryPhoto = '';
+        state.photoPosition = { x: 50, y: 50 };
+        state.secondaryPhotoPosition = { x: 50, y: 50 };
         state.photoPreset = preset.id;
         state.frame = 'rounded';
         setActiveTab('photo');
@@ -2931,6 +3179,8 @@
       removePhotoBtn.addEventListener('click', () => {
         state.photo = '';
         state.secondaryPhoto = '';
+        state.photoPosition = { x: 50, y: 50 };
+        state.secondaryPhotoPosition = { x: 50, y: 50 };
         state.photoPreset = '';
         syncInputsFromState();
         renderCard();
@@ -2939,6 +3189,7 @@
 
       removeSecondPhotoBtn.addEventListener('click', () => {
         state.secondaryPhoto = '';
+        state.secondaryPhotoPosition = { x: 50, y: 50 };
         syncInputsFromState();
         renderCard();
         showToast('Second photo removed');
@@ -2962,6 +3213,12 @@
         });
       });
 
+      resetPhotoPositionBtn.addEventListener('click', () => {
+        state.photoPosition = { x: 50, y: 50 };
+        state.secondaryPhotoPosition = { x: 50, y: 50 };
+        renderCard();
+      });
+
       // Sample & Reset
       loadSampleBtn.addEventListener('click', () => {
         state = { ...SAMPLE_STATE, aspect: state.aspect, theme: state.theme, graphic: state.graphic };
@@ -2979,6 +3236,8 @@
         state.bibleRef = '';
         state.photo = '';
         state.secondaryPhoto = '';
+        state.photoPosition = { x: 50, y: 50 };
+        state.secondaryPhotoPosition = { x: 50, y: 50 };
         state.photoPreset = '';
         syncInputsFromState();
         renderCard();
@@ -3027,6 +3286,16 @@
       });
 
       printCardBtn.addEventListener('click', () => window.print());
+      cardEl.addEventListener('pointerdown', handlePhotoPanPointerDown);
+      cardEl.addEventListener('pointermove', handlePhotoPanPointerMove);
+      cardEl.addEventListener('pointerup', finishPhotoPan);
+      cardEl.addEventListener('pointercancel', finishPhotoPan);
+      cardEl.addEventListener('keydown', handlePhotoPanArrowKeys);
+      mobilePreviewDialogCard.addEventListener('pointerdown', handlePhotoPanPointerDown);
+      mobilePreviewDialogCard.addEventListener('pointermove', handlePhotoPanPointerMove);
+      mobilePreviewDialogCard.addEventListener('pointerup', finishPhotoPan);
+      mobilePreviewDialogCard.addEventListener('pointercancel', finishPhotoPan);
+      mobilePreviewDialogCard.addEventListener('keydown', handlePhotoPanArrowKeys);
       mobilePreviewDragHandle.addEventListener('pointerdown', handleMobilePreviewPointerDown);
       mobilePreviewDragHandle.addEventListener('pointermove', handleMobilePreviewPointerMove);
       mobilePreviewDragHandle.addEventListener('pointerup', handleMobilePreviewPointerUp);
